@@ -1,0 +1,52 @@
+:root {
+  /* Kalahamsa Brand Palette */
+  --deep-berry: #850844;
+  --kalahamsa-magenta: #C20E67;
+  --pure-white: #FFFFFF;
+  --warm-silk-ivory: #FFF9F2;
+  --porcelain-blush: #FDF0F4;
+  --header-border: #F0DCE3;
+  --obsidian-plum: #1A0D14;
+  --muted-plum: #6E5A63;
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--obsidian-plum);
+  background-color: var(--warm-silk-ivory);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--warm-silk-ivory);
+  color: var(--obsidian-plum);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
