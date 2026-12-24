@@ -31,6 +31,19 @@ const SEARCH_PLACEHOLDERS = [
   'Search festive sets...',
 ]
 
+const AVAILABLE_COUPONS = [
+  {
+    code: 'KALAHAMSA15',
+    title: 'Flat 15% Off',
+    desc: 'Valid on all bridal & festive couture',
+  },
+  {
+    code: 'SILK1000',
+    title: 'Extra ₹1,000 Off',
+    desc: 'Valid on handloom orders above ₹14,999',
+  },
+]
+
 const CURRENT_YEAR = new Date().getFullYear()
 
 function RollText({ text }) {
@@ -50,6 +63,7 @@ function ProductGridSection({
   title,
   description,
   products,
+  columns = 3,
   onAddToCart,
   onViewProduct,
   onViewAll,
@@ -76,7 +90,7 @@ function ProductGridSection({
         </div>
       </div>
 
-      <div className="products-grid">
+      <div className={`products-grid${columns === 4 ? ' products-grid-4' : ''}`}>
         {products.map((product) => (
           <article key={product.id} className="product-card">
             <div className="product-media">
@@ -154,8 +168,11 @@ function ProductGridSection({
 function App() {
   const [view, setView] = useState('home')
   const [activeCollection, setActiveCollection] = useState('all')
+  const [sortBy, setSortBy] = useState('featured')
   const [selectedProductId, setSelectedProductId] = useState(ALL_PRODUCTS[0].id)
   const [selectedSize, setSelectedSize] = useState('')
+  const [selectedSwatch, setSelectedSwatch] = useState(0)
+  const [pdpSlideIdx, setPdpSlideIdx] = useState(0)
   const [productQty, setProductQty] = useState(1)
 
   const [openDropdown, setOpenDropdown] = useState(null)
@@ -171,6 +188,10 @@ function App() {
   const [wishlistIds, setWishlistIds] = useState(['bs-2', 'na-1'])
   const [cartOpen, setCartOpen] = useState(false)
   const [wishlistOpen, setWishlistOpen] = useState(false)
+  const [couponInput, setCouponInput] = useState('')
+  const [couponListOpen, setCouponListOpen] = useState(false)
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+  const [couponError, setCouponError] = useState('')
 
   const [testimonialIndex, setTestimonialIndex] = useState(0)
   const [openFaqIndex, setOpenFaqIndex] = useState(null)
@@ -213,18 +234,18 @@ function App() {
   }, [])
 
   const bestSellers = useMemo(
-    () => ALL_PRODUCTS.filter((p) => p.category === 'best-sellers').slice(0, 3),
+    () => ALL_PRODUCTS.filter((p) => p.category === 'best-sellers').slice(0, 4),
     [],
   )
 
   const newArrivals = useMemo(
-    () => ALL_PRODUCTS.filter((p) => p.category === 'new-arrivals').slice(0, 3),
+    () => ALL_PRODUCTS.filter((p) => p.category === 'new-arrivals').slice(0, 4),
     [],
   )
 
   const collectionProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    return ALL_PRODUCTS.filter((p) => {
+    const filtered = ALL_PRODUCTS.filter((p) => {
       const matchesTab =
         activeCollection === 'all' ||
         p.category === activeCollection ||
@@ -236,7 +257,18 @@ function App() {
         p.fabric.toLowerCase().includes(query)
       return matchesTab && matchesQuery
     })
-  }, [activeCollection, searchQuery])
+
+    if (sortBy === 'price-asc') {
+      return [...filtered].sort((a, b) => a.price - b.price)
+    }
+    if (sortBy === 'price-desc') {
+      return [...filtered].sort((a, b) => b.price - a.price)
+    }
+    if (sortBy === 'rating') {
+      return [...filtered].sort((a, b) => b.rating - a.rating)
+    }
+    return filtered
+  }, [activeCollection, searchQuery, sortBy])
 
   const selectedProduct = useMemo(
     () =>
@@ -275,6 +307,39 @@ function App() {
     [cartDetails],
   )
 
+  const couponDiscount = useMemo(() => {
+    if (!appliedCoupon) return 0
+    if (appliedCoupon === 'KALAHAMSA15') return Math.round(cartSubtotal * 0.15)
+    if (appliedCoupon === 'SILK1000') return Math.min(1000, cartSubtotal)
+    return 0
+  }, [appliedCoupon, cartSubtotal])
+
+  const finalTotal = Math.max(0, cartSubtotal - couponDiscount)
+  const freeDeliveryThreshold = 20000
+  const remainingForFree = Math.max(0, freeDeliveryThreshold - cartSubtotal)
+  const freeDeliveryProgress = Math.min(
+    100,
+    Math.round((cartSubtotal / freeDeliveryThreshold) * 100),
+  )
+
+  const applyCouponCode = (rawCode) => {
+    const code = rawCode.trim().toUpperCase()
+    if (code === 'KALAHAMSA15' || code === 'SILK1000') {
+      setCouponInput(code)
+      setAppliedCoupon(code)
+      setCouponError('')
+      setCouponListOpen(false)
+    } else {
+      setAppliedCoupon(null)
+      setCouponError('Try KALAHAMSA15 or SILK1000')
+    }
+  }
+
+  const handleApplyCoupon = (e) => {
+    e.preventDefault()
+    applyCouponCode(couponInput)
+  }
+
   const wishlistProducts = useMemo(
     () => ALL_PRODUCTS.filter((p) => wishlistIds.includes(p.id)),
     [wishlistIds],
@@ -292,6 +357,8 @@ function App() {
     const target = ALL_PRODUCTS.find((p) => p.id === productId)
     setSelectedProductId(productId)
     setSelectedSize(target?.sizes[0] || 'Custom Fit')
+    setSelectedSwatch(0)
+    setPdpSlideIdx(0)
     setProductQty(1)
     setOpenPdpAccordion(null)
     setView('product')
@@ -845,6 +912,7 @@ function App() {
             title="Shop Best Sellers"
             description="Most-loved Kanchipuram weaves and bridal silhouettes chosen by our patrons across India."
             products={bestSellers}
+            columns={4}
             onAddToCart={(id) => addToCart(id)}
             onViewProduct={openProductPage}
             onViewAll={() => openCollectionPage('best-sellers')}
@@ -857,6 +925,7 @@ function App() {
             title="Shop New Arrivals"
             description="Freshly loomed pieces and seasonal couture drops, ready for custom fitting."
             products={newArrivals}
+            columns={4}
             onAddToCart={(id) => addToCart(id)}
             onViewProduct={openProductPage}
             onViewAll={() => openCollectionPage('new-arrivals')}
@@ -1164,6 +1233,26 @@ function App() {
           </section>
 
           <div className="collection-page-container collection-page-grid-wrap">
+            <div className="collection-toolbar">
+              <span className="collection-toolbar-count">
+                Showing {collectionProducts.length}{' '}
+                {collectionProducts.length === 1 ? 'Piece' : 'Pieces'}
+              </span>
+              <label className="collection-sort-wrap">
+                <span>Sort by</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="collection-sort-select"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating">Top Rated</option>
+                </select>
+              </label>
+            </div>
+
             {collectionProducts.length > 0 ? (
               <div className="products-grid">
                 {collectionProducts.map((product) => (
@@ -1254,229 +1343,229 @@ function App() {
 
       {/* VIEW 3: PRODUCT DETAILS PAGE */}
       {view === 'product' && (
-        <main className="product-detail-page">
-          <div className="product-detail-container">
-            <div className="page-breadcrumb">
-              <button
-                type="button"
-                className="breadcrumb-link"
-                onClick={() => goHome()}
-              >
-                Home
-              </button>
-              <span>/</span>
-              <button
-                type="button"
-                className="breadcrumb-link"
-                onClick={() => openCollectionPage(selectedProduct.collectionId)}
-              >
-                {selectedProduct.collection}
-              </button>
-              <span>/</span>
-              <span>{selectedProduct.name}</span>
-            </div>
-
-            <div className="pdp-grid">
-              <div className="pdp-gallery">
+        <main className="pdp-page">
+          <section className="pdp-split-layout">
+            {/* Left 50%: Editorial Image Canvas */}
+            <div className="pdp-left-canvas">
+              <div className="pdp-image-stage">
                 <img
                   src={selectedProduct.image}
                   alt={selectedProduct.name}
-                  className="pdp-main-img"
+                  className="pdp-stage-img"
                 />
               </div>
 
-              <div className="pdp-details">
-                <span className="collections-eyebrow">
-                  {selectedProduct.collection}
-                </span>
-                <h1 className="pdp-title">{selectedProduct.name}</h1>
-
-                <div className="pdp-rating-row">
-                  <div className="product-rating">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
-                    </svg>
-                    <span className="product-rating-score">
-                      {selectedProduct.rating.toFixed(1)}
-                    </span>
-                    <span className="product-rating-count">
-                      ({selectedProduct.reviewCount} verified reviews)
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pdp-price-row">
-                  <span className="pdp-price-old">
-                    {formatINR(selectedProduct.originalPrice)}
-                  </span>
-                  <span className="pdp-price-current">
-                    {formatINR(selectedProduct.price)}
-                  </span>
-                  <span className="pdp-tax-note">Inclusive of all taxes</span>
-                </div>
-
-                <p className="pdp-desc">{selectedProduct.description}</p>
-
-                <div className="pdp-meta-box">
-                  <strong>Fabric &amp; Craft:</strong> {selectedProduct.fabric}
-                </div>
-
-                <div className="pdp-option-block">
-                  <span className="pdp-option-label">Select Size / Fit</span>
-                  <div className="pdp-size-grid">
-                    {selectedProduct.sizes.map((sz) => (
-                      <button
-                        key={sz}
-                        type="button"
-                        className={`pdp-size-btn${selectedSize === sz ? ' active' : ''}`}
-                        onClick={() => setSelectedSize(sz)}
-                      >
-                        {sz}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pdp-actions-row">
-                  <div className="qty-stepper" aria-label="Quantity">
-                    <button
-                      type="button"
-                      onClick={() => setProductQty((q) => Math.max(1, q - 1))}
-                      aria-label="Decrease quantity"
-                    >
-                      −
-                    </button>
-                    <span>{productQty}</span>
-                    <button
-                      type="button"
-                      onClick={() => setProductQty((q) => q + 1)}
-                      aria-label="Increase quantity"
-                    >
-                      +
-                    </button>
-                  </div>
-
+              <div className="pdp-carousel-dots" aria-label="Image slides">
+                {[0, 1, 2, 3].map((dotIdx) => (
                   <button
+                    key={dotIdx}
                     type="button"
-                    className="pdp-add-btn roll-btn"
-                    onClick={() =>
-                      addToCart(selectedProduct.id, selectedSize, productQty)
-                    }
-                  >
-                    <RollText text="Add to Cart" />
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`pdp-wishlist-btn${wishlistIds.includes(selectedProduct.id) ? ' active' : ''}`}
-                    onClick={() => toggleWishlist(selectedProduct.id)}
-                  >
-                    {wishlistIds.includes(selectedProduct.id)
-                      ? 'Saved in Wishlist'
-                      : 'Add to Wishlist'}
-                  </button>
-                </div>
-
-                <div className="pdp-accordion-list">
-                  {[
-                    {
-                      title: 'Description',
-                      body: selectedProduct.description,
-                    },
-                    {
-                      title: 'Size Guide',
-                      body: 'Standard Indian sizing (XS–XL) plus bespoke Custom Fit. After placing your order, our stylist schedules a complimentary video measurement check.',
-                    },
-                    {
-                      title: 'Composition, care & origin',
-                      body: `${selectedProduct.fabric}. Handwoven in small batches across South India with pure silk certification. Dry clean only and store in breathable muslin.`,
-                    },
-                    {
-                      title: 'Shipping, Exchanges And Returns',
-                      body: 'Free Pan-India shipping on all orders (4–6 business days for ready-to-ship; 2–3 weeks for custom fitting). 7-day easy exchange on unworn ready-to-ship pieces.',
-                    },
-                  ].map((section, idx) => {
-                    const isOpen = openPdpAccordion === idx
-                    return (
-                      <div
-                        key={section.title}
-                        className={`faq-item pdp-accordion-item${isOpen ? ' open' : ''}`}
-                      >
-                        <button
-                          type="button"
-                          className="faq-question-btn pdp-accordion-btn"
-                          onClick={() =>
-                            setOpenPdpAccordion(isOpen ? null : idx)
-                          }
-                          aria-expanded={isOpen}
-                        >
-                          <span>{section.title}</span>
-                          <span className="faq-plus-icon" aria-hidden="true" />
-                        </button>
-                        <div className="faq-answer-collapse">
-                          <div className="faq-answer-inner">
-                            <p className="faq-answer pdp-accordion-body">
-                              {section.body}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+                    className={`pdp-carousel-dot${pdpSlideIdx === dotIdx ? ' active' : ''}`}
+                    onClick={() => setPdpSlideIdx(dotIdx)}
+                    aria-label={`View slide ${dotIdx + 1}`}
+                  />
+                ))}
               </div>
             </div>
 
-            <div className="pdp-related">
-              <div className="section-header-left">
-                <div>
-                  <span className="collections-eyebrow">Complete The Look</span>
-                  <h2 className="collections-title">You May Also Like</h2>
-                </div>
+            {/* Right 50%: Clean White Product Info */}
+            <div className="pdp-right-panel">
+              <h1 className="pdp-clean-title">{selectedProduct.name}</h1>
+              <p className="pdp-byline">
+                Designed with &#9825; by Kalahamsa &bull;{' '}
+                {selectedProduct.collection}
+              </p>
+
+              <div className="pdp-clean-prices">
+                <span className="pdp-clean-price">
+                  {formatINR(selectedProduct.price)}
+                </span>
+                <span className="pdp-clean-old">
+                  {formatINR(selectedProduct.originalPrice)}
+                </span>
               </div>
-              <div className="products-grid">
-                {relatedProducts.map((product) => (
-                  <article key={product.id} className="product-card">
-                    <div className="product-media">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="product-media-img"
-                        onClick={() => openProductPage(product.id)}
-                      />
-                      <button
-                        type="button"
-                        className="product-view-btn roll-btn"
-                        onClick={() => openProductPage(product.id)}
-                      >
-                        <RollText text="VIEW DETAILS" />
-                      </button>
-                    </div>
-                    <div className="product-info">
-                      <div className="product-info-row">
-                        <h3
-                          className="product-name product-name-clickable"
-                          onClick={() => openProductPage(product.id)}
-                        >
-                          {product.name}
-                        </h3>
-                        <div className="product-prices">
-                          <span className="product-price-old">
-                            {formatINR(product.originalPrice)}
-                          </span>
-                          <span className="product-price">
-                            {formatINR(product.price)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
+
+              <div className="pdp-swatch-row" aria-label="Color variants">
+                {['#C20E67', '#850844', '#762344', '#B97D7B'].map(
+                  (hex, idx) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      className={`pdp-color-dot${selectedSwatch === idx ? ' active' : ''}`}
+                      onClick={() => setSelectedSwatch(idx)}
+                      aria-label={`Select shade ${idx + 1}`}
+                    >
+                      <span style={{ backgroundColor: hex }} />
+                    </button>
+                  ),
+                )}
+              </div>
+
+              <div className="pdp-size-row">
+                {selectedProduct.sizes.map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    className={`pdp-size-chip${selectedSize === sz ? ' active' : ''}`}
+                    onClick={() => setSelectedSize(sz)}
+                  >
+                    {sz}
+                  </button>
                 ))}
               </div>
+
+              <span className="pdp-status-pill">
+                <span className="pdp-status-dot" aria-hidden="true" />
+                Available
+              </span>
+
+              <p className="pdp-clean-desc">{selectedProduct.description}</p>
+
+              <a href="#pdp-more" className="pdp-discover-link">
+                Discover more &darr;
+              </a>
+
+              <div className="pdp-divider" />
+
+              <div className="pdp-features-row">
+                <span className="pdp-features-label">Features</span>
+                <span className="pdp-feature-tag">Pure Handloom</span>
+                <span className="pdp-feature-tag">Custom Fit</span>
+                <span className="pdp-feature-tag">Free Shipping</span>
+              </div>
+
+              <div className="pdp-guide-links">
+                <button
+                  type="button"
+                  className="pdp-guide-btn"
+                  onClick={() =>
+                    setOpenPdpAccordion(openPdpAccordion === 0 ? null : 0)
+                  }
+                >
+                  + Size Guide
+                </button>
+                <button
+                  type="button"
+                  className="pdp-guide-btn"
+                  onClick={() =>
+                    setOpenPdpAccordion(openPdpAccordion === 1 ? null : 1)
+                  }
+                >
+                  + Care Guide
+                </button>
+              </div>
+
+              {openPdpAccordion !== null && (
+                <p className="pdp-guide-panel">
+                  {openPdpAccordion === 0
+                    ? 'Standard Indian sizing (XS–XL) plus bespoke Custom Fit. Select Custom Fit and our stylist will confirm your exact measurements.'
+                    : `${selectedProduct.fabric}. Dry clean only and store wrapped in breathable muslin away from direct sunlight.`}
+                </p>
+              )}
+
+              <div className="pdp-divider" />
+
+              <div className="pdp-buy-row">
+                <div className="pdp-minimal-qty" aria-label="Quantity">
+                  <button
+                    type="button"
+                    onClick={() => setProductQty((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                  >
+                    −
+                  </button>
+                  <span>{productQty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setProductQty((q) => q + 1)}
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="pdp-primary-pill roll-btn"
+                  onClick={() =>
+                    addToCart(selectedProduct.id, selectedSize, productQty)
+                  }
+                >
+                  <RollText text="Add to Cart" />
+                </button>
+
+                <button
+                  type="button"
+                  className={`pdp-wishlist-btn${wishlistIds.includes(selectedProduct.id) ? ' active' : ''}`}
+                  onClick={() => toggleWishlist(selectedProduct.id)}
+                  aria-label="Save to Wishlist"
+                  title="Save to Wishlist"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill={
+                      wishlistIds.includes(selectedProduct.id)
+                        ? 'currentColor'
+                        : 'none'
+                    }
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 20.25s-8-4.95-8-10.35A4.65 4.65 0 0 1 12 6.6a4.65 4.65 0 0 1 8 3.3c0 5.4-8 10.35-8 10.35Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div id="pdp-more" className="pdp-related-wrap">
+            <div className="section-header-left">
+              <div>
+                <span className="collections-eyebrow">Complete The Look</span>
+                <h2 className="collections-title">You May Also Like</h2>
+              </div>
+            </div>
+            <div className="products-grid">
+              {relatedProducts.map((product) => (
+                <article key={product.id} className="product-card">
+                  <div className="product-media">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="product-media-img"
+                      onClick={() => openProductPage(product.id)}
+                    />
+                    <button
+                      type="button"
+                      className="product-view-btn roll-btn"
+                      onClick={() => openProductPage(product.id)}
+                    >
+                      <RollText text="VIEW DETAILS" />
+                    </button>
+                  </div>
+                  <div className="product-info">
+                    <div className="product-info-row">
+                      <h3
+                        className="product-name product-name-clickable"
+                        onClick={() => openProductPage(product.id)}
+                      >
+                        {product.name}
+                      </h3>
+                      <div className="product-prices">
+                        <span className="product-price-old">
+                          {formatINR(product.originalPrice)}
+                        </span>
+                        <span className="product-price">
+                          {formatINR(product.price)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </main>
@@ -1804,10 +1893,7 @@ function App() {
         aria-hidden={!cartOpen}
       >
         <div className="drawer-header">
-          <div>
-            <span className="collections-eyebrow">Your Bag</span>
-            <h2 className="drawer-title">Shopping Cart ({cartCount})</h2>
-          </div>
+          <h2 className="drawer-title">YOUR BAG</h2>
           <button
             type="button"
             className="drawer-close-btn"
@@ -1829,13 +1915,40 @@ function App() {
         </div>
 
         {cartDetails.length > 0 && (
-          <div className="drawer-perk-strip">
-            <p className="drawer-perk-text">
-              Complimentary Pan-India Express Shipping &amp; Custom Fitting
-              Unlocked
-            </p>
+          <div className="drawer-shipping-card">
+            <div className="drawer-shipping-row">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
+                <circle cx="7.5" cy="17.5" r="1.5" />
+                <circle cx="17.5" cy="17.5" r="1.5" />
+              </svg>
+              <span>
+                {remainingForFree > 0 ? (
+                  <>
+                    You&rsquo;re{' '}
+                    <strong>{formatINR(remainingForFree)}</strong> away from
+                    free delivery.
+                  </>
+                ) : (
+                  <>
+                    You&rsquo;ve unlocked <strong>free delivery!</strong>
+                  </>
+                )}
+              </span>
+            </div>
             <div className="drawer-perk-bar">
-              <span className="drawer-perk-fill" />
+              <span
+                className="drawer-perk-fill"
+                style={{ width: `${freeDeliveryProgress}%` }}
+              />
             </div>
           </div>
         )}
@@ -1887,7 +2000,10 @@ function App() {
                         strokeLinejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M6 6l12 12M18 6L6 18" />
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                        <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+                        <path d="M10 11v6M14 11v6" />
                       </svg>
                     </button>
                   </div>
@@ -1945,18 +2061,69 @@ function App() {
 
         {cartDetails.length > 0 && (
           <div className="drawer-footer">
+            {couponListOpen && (
+              <div className="drawer-coupon-sheet">
+                <div className="drawer-coupon-sheet-head">
+                  <span>Available Coupons</span>
+                  <button
+                    type="button"
+                    onClick={() => setCouponListOpen(false)}
+                    aria-label="Close available coupons"
+                  >
+                    &times;
+                  </button>
+                </div>
+                {AVAILABLE_COUPONS.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    className={`drawer-coupon-option${appliedCoupon === c.code ? ' active' : ''}`}
+                    onClick={() => applyCouponCode(c.code)}
+                  >
+                    <div>
+                      <span className="drawer-coupon-code">{c.code}</span>
+                      <span className="drawer-coupon-desc">{c.desc}</span>
+                    </div>
+                    <span className="drawer-coupon-tag">{c.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form className="drawer-coupon-form" onSubmit={handleApplyCoupon}>
+              <input
+                type="text"
+                className="drawer-coupon-input"
+                value={couponInput}
+                onFocus={() => setCouponListOpen(true)}
+                onClick={() => setCouponListOpen(true)}
+                onChange={(e) => setCouponInput(e.target.value)}
+                placeholder="Click to view or enter coupon"
+                aria-label="Coupon code"
+              />
+              <button type="submit" className="drawer-coupon-btn">
+                Apply
+              </button>
+            </form>
+            {couponError && (
+              <p className="drawer-coupon-msg error">{couponError}</p>
+            )}
+            {appliedCoupon && (
+              <p className="drawer-coupon-msg success">
+                {appliedCoupon} applied (−{formatINR(couponDiscount)})
+              </p>
+            )}
+
             <div className="drawer-summary-rows">
               <div className="drawer-summary-line">
                 <span>Shipping</span>
-                <span className="drawer-free-tag">FREE</span>
-              </div>
-              <div className="drawer-summary-line">
-                <span>Custom Fitting</span>
-                <span>Included</span>
+                <span className="drawer-free-tag">
+                  {remainingForFree === 0 ? 'FREE' : 'Calculated at checkout'}
+                </span>
               </div>
               <div className="drawer-subtotal-row">
                 <span>Subtotal</span>
-                <strong>{formatINR(cartSubtotal)}</strong>
+                <strong>{formatINR(finalTotal)}</strong>
               </div>
             </div>
             <button
@@ -1965,13 +2132,6 @@ function App() {
               onClick={() => setCartOpen(false)}
             >
               <RollText text="Proceed to Checkout" />
-            </button>
-            <button
-              type="button"
-              className="drawer-continue-btn"
-              onClick={() => setCartOpen(false)}
-            >
-              Continue Shopping
             </button>
           </div>
         )}
@@ -2026,29 +2186,53 @@ function App() {
                 />
                 <div className="drawer-item-info">
                   <div className="drawer-item-top">
+                    <div>
+                      <span className="drawer-item-collection">
+                        {product.collection}
+                      </span>
+                      <button
+                        type="button"
+                        className="drawer-item-name"
+                        onClick={() => {
+                          setWishlistOpen(false)
+                          openProductPage(product.id)
+                        }}
+                      >
+                        {product.name}
+                      </button>
+                    </div>
                     <button
                       type="button"
-                      className="drawer-item-name"
-                      onClick={() => {
-                        setWishlistOpen(false)
-                        openProductPage(product.id)
-                      }}
-                    >
-                      {product.name}
-                    </button>
-                    <button
-                      type="button"
-                      className="drawer-remove-btn"
+                      className="drawer-icon-remove"
                       onClick={() => toggleWishlist(product.id)}
+                      aria-label={`Remove ${product.name} from wishlist`}
+                      title="Remove from wishlist"
                     >
-                      Remove
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                        <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
                     </button>
                   </div>
-                  <span className="drawer-item-meta">{product.collection}</span>
                   <div className="drawer-item-bottom">
-                    <span className="drawer-item-price">
-                      {formatINR(product.price)}
-                    </span>
+                    <div className="drawer-item-prices">
+                      <span className="drawer-item-price-old">
+                        {formatINR(product.originalPrice)}
+                      </span>
+                      <span className="drawer-item-price">
+                        {formatINR(product.price)}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       className="btn-add-cart roll-btn"
@@ -2076,6 +2260,20 @@ function App() {
             </div>
           )}
         </div>
+
+        {wishlistProducts.length > 0 && (
+          <div className="drawer-footer">
+            <button
+              type="button"
+              className="drawer-checkout-btn roll-btn"
+              onClick={() => {
+                wishlistProducts.forEach((p) => moveWishlistToCart(p.id))
+              }}
+            >
+              <RollText text="Move All to Cart" />
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Floating WhatsApp Button */}
