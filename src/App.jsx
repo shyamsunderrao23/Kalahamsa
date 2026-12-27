@@ -6,6 +6,7 @@ import saareegamaImg from './assets/collections/saareegama.jpg'
 import kundanapuBommaImg from './assets/collections/kundanapu-bomma.jpg'
 import modernWomenImg from './assets/collections/21st-century-women.jpg'
 import {
+  ABOUT_STUDIO,
   ALL_PRODUCTS,
   ANNOUNCEMENTS,
   EXPLORE_COLLECTIONS,
@@ -57,6 +58,10 @@ function RollText({ text }) {
   )
 }
 
+function getDiscountPercent(originalPrice, price) {
+  return Math.round(((originalPrice - price) / originalPrice) * 100)
+}
+
 function ProductGridSection({
   id,
   eyebrow,
@@ -100,6 +105,17 @@ function ProductGridSection({
                 className="product-media-img"
                 onClick={() => onViewProduct(product.id)}
               />
+              {product.video && (
+                <video
+                  className="product-media-video"
+                  src={product.video}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  onClick={() => onViewProduct(product.id)}
+                />
+              )}
               <button
                 type="button"
                 className="product-view-btn roll-btn"
@@ -111,26 +127,17 @@ function ProductGridSection({
             </div>
 
             <div className="product-info">
-              <div className="product-info-row">
+              <span className="product-kicker-small">{product.collection}</span>
+              <div className="product-title-row">
                 <h3
                   className="product-name product-name-clickable"
                   onClick={() => onViewProduct(product.id)}
                 >
                   {product.name}
                 </h3>
-                <div className="product-prices">
-                  <span className="product-price-old">
-                    {formatINR(product.originalPrice)}
-                  </span>
-                  <span className="product-price">
-                    {formatINR(product.price)}
-                  </span>
-                </div>
-              </div>
 
-              <div className="product-info-row">
                 <div
-                  className="product-rating"
+                  className="product-rating-inline-row"
                   aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
                 >
                   <svg
@@ -144,19 +151,34 @@ function ProductGridSection({
                     {product.rating.toFixed(1)}
                   </span>
                   <span className="product-rating-count">
-                    ({product.reviewCount} reviews)
+                    ({product.reviewCount})
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  className="btn-add-cart roll-btn"
-                  onClick={() => onAddToCart(product.id)}
-                  aria-label={`Add ${product.name} to cart`}
-                >
-                  <RollText text="Add to Cart" />
-                </button>
               </div>
+
+              <div className="product-prices">
+                <span className="product-price">
+                  {formatINR(product.price)}
+                </span>
+                <span className="product-price-old">
+                  {formatINR(product.originalPrice)}
+                </span>
+                <span className="product-save-text">
+                  Save {formatINR(product.originalPrice - product.price)}
+                </span>
+                <span className="product-discount-pill">
+                  {getDiscountPercent(product.originalPrice, product.price)}% OFF
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="btn-add-cart-outline roll-btn"
+                onClick={() => onAddToCart(product.id)}
+                aria-label={`Add ${product.name} to cart`}
+              >
+                <RollText text="Add to Cart" />
+              </button>
             </div>
           </article>
         ))}
@@ -177,6 +199,7 @@ function App() {
 
   const [openDropdown, setOpenDropdown] = useState(null)
   const [lastMegaKey, setLastMegaKey] = useState('SHOP')
+  const [hoveredCollectionId, setHoveredCollectionId] = useState('regular-wear')
   const [megaFeaturedIdx, setMegaFeaturedIdx] = useState(0)
   const [searchQuery, setSearchQuery] = useState('')
   const [typedPlaceholder, setTypedPlaceholder] = useState('')
@@ -194,9 +217,49 @@ function App() {
   const [couponError, setCouponError] = useState('')
 
   const [testimonialIndex, setTestimonialIndex] = useState(0)
+  const [heroSlide, setHeroSlide] = useState(0)
   const [openFaqIndex, setOpenFaqIndex] = useState(null)
   const [openPdpAccordion, setOpenPdpAccordion] = useState(null)
   const searchInputRef = useRef(null)
+  const collectionsTrackRef = useRef(null)
+
+  const scrollCollections = (direction) => {
+    const track = collectionsTrackRef.current
+    if (!track) return
+    const step = track.clientWidth / 5 + 5
+    const maxScroll = track.scrollWidth - track.clientWidth
+    if (direction > 0 && track.scrollLeft >= maxScroll - 10) {
+      track.scrollTo({ left: 0, behavior: 'smooth' })
+    } else if (direction < 0 && track.scrollLeft <= 10) {
+      track.scrollTo({ left: maxScroll, behavior: 'smooth' })
+    } else {
+      track.scrollBy({ left: direction * step, behavior: 'smooth' })
+    }
+  }
+
+  useEffect(() => {
+    if (view !== 'home') return undefined
+    const timer = setInterval(() => {
+      setHeroSlide((prev) => (prev === 0 ? 1 : 0))
+    }, 3500)
+    return () => clearInterval(timer)
+  }, [view])
+
+  useEffect(() => {
+    if (view !== 'home') return undefined
+    const timer = setInterval(() => {
+      const track = collectionsTrackRef.current
+      if (!track) return
+      const step = track.clientWidth / 5 + 5
+      const maxScroll = track.scrollWidth - track.clientWidth
+      if (track.scrollLeft >= maxScroll - 10) {
+        track.scrollTo({ left: 0, behavior: 'smooth' })
+      } else {
+        track.scrollBy({ left: step, behavior: 'smooth' })
+      }
+    }, 3600)
+    return () => clearInterval(timer)
+  }, [view])
 
   useEffect(() => {
     let phraseIndex = 0
@@ -367,6 +430,20 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openAboutPage = () => {
+    setView('about')
+    setOpenDropdown(null)
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openAccountPage = () => {
+    setView('account')
+    setOpenDropdown(null)
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const goHome = (sectionId) => {
     setView('home')
     setOpenDropdown(null)
@@ -500,7 +577,7 @@ function App() {
                     onClick={(e) => {
                       e.preventDefault()
                       if (item.label === 'HOME') goHome()
-                      else if (item.label === 'ABOUT') goHome('about')
+                      else if (item.label === 'ABOUT') openAboutPage()
                       else if (item.label === 'CONTACT') goHome('contact')
                       else if (item.label === 'SHOP') openCollectionPage('all')
                       else if (item.label === 'COLLECTIONS')
@@ -635,8 +712,9 @@ function App() {
               <button
                 type="button"
                 className="header-icon-btn"
-                aria-label="Profile"
-                title="Account"
+                onClick={openAccountPage}
+                aria-label="My Account"
+                title="My Account"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -711,8 +789,13 @@ function App() {
 
           {/* Full-Width Mega Menu Dropdown */}
           {(() => {
+            const currentKey = openDropdown || lastMegaKey
             const isMegaOpen = Boolean(openDropdown && MEGA_MENUS[openDropdown])
-            const activeMega = MEGA_MENUS[openDropdown || lastMegaKey]
+            const activeMega = MEGA_MENUS[currentKey]
+            const isCollectionsMega = currentKey === 'COLLECTIONS'
+            const activeHoveredCol =
+              EXPLORE_COLLECTIONS.find((c) => c.id === hoveredCollectionId) ||
+              EXPLORE_COLLECTIONS[0]
             const featuredSlide =
               activeMega.featured[megaFeaturedIdx % activeMega.featured.length]
             return (
@@ -721,71 +804,156 @@ function App() {
                 aria-hidden={!isMegaOpen}
               >
                 <div className="mega-menu-inner">
-                  <div className="mega-menu-columns">
-                    {activeMega.columns.map((col) => (
-                      <div key={col.heading} className="mega-col">
-                        <span className="mega-col-heading">{col.heading}</span>
-                        <ul className="mega-col-list">
-                          {col.links.map((link) => (
-                            <li key={link.label}>
-                              <button
-                                type="button"
-                                className="mega-col-link mega-col-btn"
-                                onClick={() => openCollectionPage(link.filter)}
-                              >
-                                {link.swatch && (
-                                  <span
-                                    className="mega-swatch"
-                                    style={{ backgroundColor: link.swatch }}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span>{link.label}</span>
-                              </button>
-                            </li>
-                          ))}
+                  {isCollectionsMega ? (
+                    <div className="mega-collections-split">
+                      <div className="mega-col">
+                        <span className="mega-col-heading">COLLECTIONS</span>
+                        <ul className="mega-col-list mega-parent-list">
+                          {EXPLORE_COLLECTIONS.map((col) => {
+                            const isActive = col.id === activeHoveredCol.id
+                            return (
+                              <li key={col.id}>
+                                <button
+                                  type="button"
+                                  className={`mega-col-link mega-col-btn mega-parent-btn${isActive ? ' active' : ''}`}
+                                  onMouseEnter={() =>
+                                    setHoveredCollectionId(col.id)
+                                  }
+                                  onClick={() => openCollectionPage(col.id)}
+                                >
+                                  <span>{col.name}</span>
+                                  {col.subcategories && (
+                                    <span
+                                      className="mega-parent-arrow"
+                                      aria-hidden="true"
+                                    >
+                                      &rarr;
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            )
+                          })}
                         </ul>
                       </div>
-                    ))}
-                  </div>
+
+                      <div className="mega-sub-panel">
+                        <div className="mega-sub-header">
+                          <span className="mega-col-heading">
+                            {activeHoveredCol.subcategories
+                              ? activeHoveredCol.name
+                              : 'CURATED EDIT'}
+                          </span>
+                          <p className="mega-sub-desc">
+                            {activeHoveredCol.description}
+                          </p>
+                        </div>
+
+                        {activeHoveredCol.subcategories ? (
+                          <ul className="mega-sub-list">
+                            {activeHoveredCol.subcategories.map((sub) => (
+                              <li key={sub}>
+                                <button
+                                  type="button"
+                                  className="mega-sub-link"
+                                  onClick={() =>
+                                    openCollectionPage(activeHoveredCol.id)
+                                  }
+                                >
+                                  {sub}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <button
+                            type="button"
+                            className="mega-sub-discover"
+                            onClick={() =>
+                              openCollectionPage(activeHoveredCol.id)
+                            }
+                          >
+                            View {activeHoveredCol.name} &rarr;
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mega-menu-columns">
+                      {activeMega.columns.map((col) => (
+                        <div key={col.heading} className="mega-col">
+                          <span className="mega-col-heading">
+                            {col.heading}
+                          </span>
+                          <ul className="mega-col-list">
+                            {col.links.map((link) => (
+                              <li key={link.label}>
+                                <button
+                                  type="button"
+                                  className="mega-col-link mega-col-btn"
+                                  onClick={() =>
+                                    openCollectionPage(link.filter)
+                                  }
+                                >
+                                  <span>{link.label}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {featuredSlide && (
                     <div className="mega-featured-card">
                       <img
-                        src={featuredSlide.image}
-                        alt={featuredSlide.title}
+                        src={
+                          isCollectionsMega
+                            ? activeHoveredCol.image
+                            : featuredSlide.image
+                        }
+                        alt={
+                          isCollectionsMega
+                            ? activeHoveredCol.name
+                            : featuredSlide.title
+                        }
                         className="mega-featured-img"
                       />
                       <div className="mega-featured-overlay">
                         <div className="mega-featured-top">
                           <span className="mega-featured-tag">
-                            {featuredSlide.tag}
+                            {isCollectionsMega
+                              ? 'COLLECTION'
+                              : featuredSlide.tag}
                           </span>
-                          <div className="mega-featured-arrows">
-                            <button
-                              type="button"
-                              aria-label="Previous featured"
-                              onClick={() =>
-                                setMegaFeaturedIdx((idx) =>
-                                  (idx - 1 + activeMega.featured.length) %
-                                  activeMega.featured.length,
-                                )
-                              }
-                            >
-                              &lsaquo;
-                            </button>
-                            <button
-                              type="button"
-                              aria-label="Next featured"
-                              onClick={() =>
-                                setMegaFeaturedIdx((idx) =>
-                                  (idx + 1) % activeMega.featured.length,
-                                )
-                              }
-                            >
-                              &rsaquo;
-                            </button>
-                          </div>
+                          {!isCollectionsMega && (
+                            <div className="mega-featured-arrows">
+                              <button
+                                type="button"
+                                aria-label="Previous featured"
+                                onClick={() =>
+                                  setMegaFeaturedIdx((idx) =>
+                                    (idx - 1 + activeMega.featured.length) %
+                                    activeMega.featured.length,
+                                  )
+                                }
+                              >
+                                &lsaquo;
+                              </button>
+                              <button
+                                type="button"
+                                aria-label="Next featured"
+                                onClick={() =>
+                                  setMegaFeaturedIdx((idx) =>
+                                    (idx + 1) % activeMega.featured.length,
+                                  )
+                                }
+                              >
+                                &rsaquo;
+                              </button>
+                            </div>
+                          )}
                         </div>
 
                         <div className="mega-featured-bottom">
@@ -793,23 +961,31 @@ function App() {
                             type="button"
                             className="mega-featured-title mega-featured-title-btn"
                             onClick={() =>
-                              openCollectionPage(featuredSlide.filter)
+                              openCollectionPage(
+                                isCollectionsMega
+                                  ? activeHoveredCol.id
+                                  : featuredSlide.filter,
+                              )
                             }
                           >
-                            {featuredSlide.title}
+                            {isCollectionsMega
+                              ? activeHoveredCol.name
+                              : featuredSlide.title}
                           </button>
-                          <div className="mega-featured-progress">
-                            <span>0{megaFeaturedIdx + 1}</span>
-                            <span className="mega-progress-bar">
-                              <span
-                                className="mega-progress-fill"
-                                style={{
-                                  width: `${((megaFeaturedIdx + 1) / activeMega.featured.length) * 100}%`,
-                                }}
-                              />
-                            </span>
-                            <span>0{activeMega.featured.length}</span>
-                          </div>
+                          {!isCollectionsMega && (
+                            <div className="mega-featured-progress">
+                              <span>0{megaFeaturedIdx + 1}</span>
+                              <span className="mega-progress-bar">
+                                <span
+                                  className="mega-progress-fill"
+                                  style={{
+                                    width: `${((megaFeaturedIdx + 1) / activeMega.featured.length) * 100}%`,
+                                  }}
+                                />
+                              </span>
+                              <span>0{activeMega.featured.length}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -829,7 +1005,7 @@ function App() {
                 onClick={(e) => {
                   e.preventDefault()
                   if (item.label === 'HOME') goHome()
-                  else if (item.label === 'ABOUT') goHome('about')
+                  else if (item.label === 'ABOUT') openAboutPage()
                   else if (item.label === 'CONTACT') goHome('contact')
                   else openCollectionPage('all')
                 }}
@@ -844,30 +1020,105 @@ function App() {
       {/* VIEW 1: HOME PAGE */}
       {view === 'home' && (
         <>
-          {/* Home Split Video Banner */}
+          {/* Home Auto-Carousel Banner: Slide 1 = Offer Banner, Slide 2 = Split Video Banner */}
           <main id="home" className="home-banner">
-            <div className="banner-video-grid">
-              <div className="banner-video-panel">
-                <video
-                  className="banner-video"
-                  src={video1}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                />
+            <div
+              className="home-banner-track"
+              style={{ transform: `translateX(-${heroSlide * 50}%)` }}
+            >
+              {/* Slide 1: Offer Banner */}
+              <div className="home-banner-slide">
+                <section
+                  className="offer-banner-section home-offer-slide"
+                  aria-label="Seasonal Offer"
+                >
+                  <div className="offer-media-panel">
+                    <img
+                      src={kundanapuBommaImg}
+                      alt="Kalahamsa bridal couture"
+                      className="offer-media-img"
+                    />
+                  </div>
+
+                  <div className="offer-center-panel">
+                    <span className="offer-date">
+                      Limited Time Festive Edit
+                    </span>
+                    <h1 className="offer-headline">GRAB 60% OFF</h1>
+                    <p className="offer-subtext">
+                      Shop your favorites before they&rsquo;re gone
+                    </p>
+                    <div className="offer-cta-group">
+                      <button
+                        type="button"
+                        className="offer-shop-now-btn roll-btn"
+                        onClick={() => openCollectionPage('all')}
+                        aria-label="Shop Now"
+                      >
+                        <RollText text="SHOP NOW" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="offer-media-panel">
+                    <img
+                      src={modernWomenImg}
+                      alt="Kalahamsa contemporary couture"
+                      className="offer-media-img"
+                    />
+                  </div>
+                </section>
               </div>
 
-              <div className="banner-video-panel">
-                <video
-                  className="banner-video"
-                  src={video2}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                />
+              {/* Slide 2: Split Video Banner */}
+              <div className="home-banner-slide">
+                <div className="banner-video-grid">
+                  <div className="banner-video-panel">
+                    <video
+                      className="banner-video"
+                      src={video1}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                    />
+                  </div>
+
+                  <div className="banner-video-panel">
+                    <video
+                      className="banner-video"
+                      src={video2}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                    />
+                  </div>
+                </div>
               </div>
+            </div>
+
+            <div
+              className="home-banner-dots"
+              role="tablist"
+              aria-label="Home banner slides"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroSlide === 0}
+                aria-label="Show Offer Banner"
+                className={`home-banner-dot${heroSlide === 0 ? ' active' : ''}`}
+                onClick={() => setHeroSlide(0)}
+              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroSlide === 1}
+                aria-label="Show Video Banner"
+                className={`home-banner-dot${heroSlide === 1 ? ' active' : ''}`}
+                onClick={() => setHeroSlide(1)}
+              />
             </div>
           </main>
 
@@ -878,13 +1129,36 @@ function App() {
                 <span className="collections-eyebrow">Curated Edits</span>
                 <h2 className="collections-title">Explore Collections</h2>
               </div>
-              <p className="section-header-desc">
-                Five signature edits celebrating handloom silk heritage, vintage
-                grace, and modern Indian couture.
-              </p>
+              <div className="collections-header-right">
+                <p className="section-header-desc">
+                  Eight signature collections spanning regular wear, handlooms,
+                  blouses, jewellery, and footwear.
+                </p>
+                <div
+                  className="collections-nav-arrows"
+                  aria-label="Scroll collections"
+                >
+                  <button
+                    type="button"
+                    className="collections-arrow-btn"
+                    onClick={() => scrollCollections(-1)}
+                    aria-label="Previous collections"
+                  >
+                    &lsaquo;
+                  </button>
+                  <button
+                    type="button"
+                    className="collections-arrow-btn"
+                    onClick={() => scrollCollections(1)}
+                    aria-label="Next collections"
+                  >
+                    &rsaquo;
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div className="collections-grid">
+            <div className="collections-carousel" ref={collectionsTrackRef}>
               {EXPLORE_COLLECTIONS.map((item) => (
                 <button
                   key={item.id}
@@ -964,7 +1238,7 @@ function App() {
               <button
                 type="button"
                 className="story-btn roll-btn"
-                onClick={() => openCollectionPage('all')}
+                onClick={openAboutPage}
                 aria-label="Read Our Story"
               >
                 <RollText text="Read Our Story" />
@@ -1082,7 +1356,10 @@ function App() {
           </section>
 
           {/* Festive Offer Banner */}
-          <section className="offer-banner-section" aria-label="Seasonal Offer">
+          <section
+            className="offer-banner-section offer-banner-mid"
+            aria-label="Seasonal Offer"
+          >
             <div className="offer-media-panel">
               <img
                 src={kundanapuBommaImg}
@@ -1100,19 +1377,11 @@ function App() {
               <div className="offer-cta-group">
                 <button
                   type="button"
-                  className="offer-btn-light roll-btn"
+                  className="offer-shop-now-btn roll-btn"
                   onClick={() => openCollectionPage('all')}
-                  aria-label="All Collection"
+                  aria-label="Shop Now"
                 >
-                  <RollText text="ALL COLLECTION ›" />
-                </button>
-                <button
-                  type="button"
-                  className="offer-btn-magenta roll-btn"
-                  onClick={() => openCollectionPage('kundanapu-bomma')}
-                  aria-label="Bridal Collection"
-                >
-                  <RollText text="BRIDAL COLLECTION" />
+                  <RollText text="SHOP NOW" />
                 </button>
               </div>
             </div>
@@ -1125,56 +1394,95 @@ function App() {
               />
             </div>
           </section>
+        </>
+      )}
 
-          {/* Know Before You Go - FAQs */}
-          <section id="faqs" className="faq-section">
-            <div className="faq-container">
-              <div className="faq-header-row">
-                <div>
-                  <h2 className="faq-main-title">KNOW BEFORE YOU GO</h2>
-                  <p className="faq-subtitle">
-                    Find answers to common questions about orders, shipping, and
-                    custom fitting.
-                  </p>
-                </div>
-                <a
-                  href="#faqs"
-                  className="faq-more-link roll-btn"
-                  aria-label="More FAQs"
-                >
-                  <RollText text="More FAQs ›" />
-                </a>
+      {/* VIEW 4: MY ACCOUNT PAGE (with Know Before You Go FAQs) */}
+      {view === 'account' && (
+        <main className="account-page">
+          <div className="account-container">
+            <div className="page-breadcrumb">
+              <button
+                type="button"
+                className="breadcrumb-link"
+                onClick={() => goHome()}
+              >
+                Home
+              </button>
+              <span>/</span>
+              <span>My Account</span>
+            </div>
+
+            <div className="account-hero-card">
+              <div>
+                <span className="collections-eyebrow">Kalahamsa Patron</span>
+                <h1 className="account-title">My Account</h1>
+                <p className="account-subtitle">
+                  Manage your orders, saved weaves, custom fitting notes, and
+                  support questions.
+                </p>
               </div>
-
-              <div className="faq-list">
-                {FAQS.map((item, idx) => {
-                  const isOpen = openFaqIndex === idx
-                  return (
-                    <div
-                      key={item.q}
-                      className={`faq-item${isOpen ? ' open' : ''}`}
-                    >
-                      <button
-                        type="button"
-                        className="faq-question-btn"
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        aria-expanded={isOpen}
-                      >
-                        <span>{item.q}</span>
-                        <span className="faq-plus-icon" aria-hidden="true" />
-                      </button>
-                      <div className="faq-answer-collapse">
-                        <div className="faq-answer-inner">
-                          <p className="faq-answer">{item.a}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
+              <div className="account-quick-actions">
+                <button
+                  type="button"
+                  className="btn-view-all roll-btn"
+                  onClick={() => setWishlistOpen(true)}
+                >
+                  <RollText text={`Wishlist (${wishlistIds.length})`} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-add-cart roll-btn"
+                  onClick={() => setCartOpen(true)}
+                >
+                  <RollText text={`Your Bag (${cartCount})`} />
+                </button>
               </div>
             </div>
-          </section>
-        </>
+
+            {/* Know Before You Go - FAQs */}
+            <section id="faqs" className="faq-section account-faq-section">
+              <div className="faq-container">
+                <div className="faq-header-row">
+                  <div>
+                    <h2 className="faq-main-title">KNOW BEFORE YOU GO</h2>
+                    <p className="faq-subtitle">
+                      Find answers to common questions about orders, shipping,
+                      and custom fitting.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="faq-list">
+                  {FAQS.map((item, idx) => {
+                    const isOpen = openFaqIndex === idx
+                    return (
+                      <div
+                        key={item.q}
+                        className={`faq-item${isOpen ? ' open' : ''}`}
+                      >
+                        <button
+                          type="button"
+                          className="faq-question-btn"
+                          onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                          aria-expanded={isOpen}
+                        >
+                          <span>{item.q}</span>
+                          <span className="faq-plus-icon" aria-hidden="true" />
+                        </button>
+                        <div className="faq-answer-collapse">
+                          <div className="faq-answer-inner">
+                            <p className="faq-answer">{item.a}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
       )}
 
       {/* VIEW 2: COLLECTION PAGE */}
@@ -1264,6 +1572,17 @@ function App() {
                         className="product-media-img"
                         onClick={() => openProductPage(product.id)}
                       />
+                      {product.video && (
+                        <video
+                          className="product-media-video"
+                          src={product.video}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          onClick={() => openProductPage(product.id)}
+                        />
+                      )}
                       <button
                         type="button"
                         className="product-view-btn roll-btn"
@@ -1275,25 +1594,21 @@ function App() {
                     </div>
 
                     <div className="product-info">
-                      <div className="product-info-row">
+                      <span className="product-kicker-small">
+                        {product.collection}
+                      </span>
+                      <div className="product-title-row">
                         <h3
                           className="product-name product-name-clickable"
                           onClick={() => openProductPage(product.id)}
                         >
                           {product.name}
                         </h3>
-                        <div className="product-prices">
-                          <span className="product-price-old">
-                            {formatINR(product.originalPrice)}
-                          </span>
-                          <span className="product-price">
-                            {formatINR(product.price)}
-                          </span>
-                        </div>
-                      </div>
 
-                      <div className="product-info-row">
-                        <div className="product-rating">
+                        <div
+                          className="product-rating-inline-row"
+                          aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
+                        >
                           <svg
                             viewBox="0 0 24 24"
                             fill="currentColor"
@@ -1305,19 +1620,39 @@ function App() {
                             {product.rating.toFixed(1)}
                           </span>
                           <span className="product-rating-count">
-                            ({product.reviewCount} reviews)
+                            ({product.reviewCount})
                           </span>
                         </div>
-
-                        <button
-                          type="button"
-                          className="btn-add-cart roll-btn"
-                          onClick={() => addToCart(product.id)}
-                          aria-label={`Add ${product.name} to cart`}
-                        >
-                          <RollText text="Add to Cart" />
-                        </button>
                       </div>
+
+                      <div className="product-prices">
+                        <span className="product-price">
+                          {formatINR(product.price)}
+                        </span>
+                        <span className="product-price-old">
+                          {formatINR(product.originalPrice)}
+                        </span>
+                        <span className="product-save-text">
+                          Save{' '}
+                          {formatINR(product.originalPrice - product.price)}
+                        </span>
+                        <span className="product-discount-pill">
+                          {getDiscountPercent(
+                            product.originalPrice,
+                            product.price,
+                          )}
+                          % OFF
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn-add-cart-outline roll-btn"
+                        onClick={() => addToCart(product.id)}
+                        aria-label={`Add ${product.name} to cart`}
+                      >
+                        <RollText text="Add to Cart" />
+                      </button>
                     </div>
                   </article>
                 ))}
@@ -1547,6 +1882,9 @@ function App() {
                     </button>
                   </div>
                   <div className="product-info">
+                    <span className="product-card-kicker">
+                      {product.collection}
+                    </span>
                     <div className="product-info-row">
                       <h3
                         className="product-name product-name-clickable"
@@ -1555,6 +1893,13 @@ function App() {
                         {product.name}
                       </h3>
                       <div className="product-prices">
+                        <span className="product-discount-tag">
+                          {getDiscountPercent(
+                            product.originalPrice,
+                            product.price,
+                          )}
+                          % OFF
+                        </span>
                         <span className="product-price-old">
                           {formatINR(product.originalPrice)}
                         </span>
@@ -1567,6 +1912,161 @@ function App() {
                 </article>
               ))}
             </div>
+          </div>
+        </main>
+      )}
+
+      {/* VIEW 5: ABOUT US PAGE */}
+      {view === 'about' && (
+        <main className="about-page">
+          <div className="about-container">
+            <div className="page-breadcrumb">
+              <button
+                type="button"
+                className="breadcrumb-link"
+                onClick={() => goHome()}
+              >
+                Home
+              </button>
+              <span>/</span>
+              <span>About Us</span>
+            </div>
+
+            {/* 6) Kalahamsa Studio Details & Description */}
+            <section className="about-studio-grid">
+              <div className="about-studio-copy">
+                <span className="collections-eyebrow">
+                  {ABOUT_STUDIO.eyebrow}
+                </span>
+                <h1 className="about-studio-title">{ABOUT_STUDIO.title}</h1>
+                <p className="about-studio-desc">{ABOUT_STUDIO.description}</p>
+
+                <div className="about-studio-facts">
+                  {ABOUT_STUDIO.highlights.map((item) => (
+                    <div key={item.label} className="about-fact-card">
+                      <span className="about-fact-label">{item.label}</span>
+                      <strong className="about-fact-value">{item.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="about-studio-media">
+                <img
+                  src={saareegamaImg}
+                  alt="Kalahamsa Studio Handloom Showcase"
+                  className="about-studio-img"
+                />
+              </div>
+            </section>
+
+            {/* 7) Work Experience Details */}
+            <section className="about-section-block">
+              <div className="section-header-left">
+                <div>
+                  <span className="collections-eyebrow">Our Journey</span>
+                  <h2 className="collections-title">Work Experience &amp; Craft</h2>
+                </div>
+                <p className="section-header-desc">
+                  Nearly a decade of handloom preservation, bespoke bridal
+                  tailoring, and editorial styling.
+                </p>
+              </div>
+
+              <div className="about-experience-grid">
+                {ABOUT_STUDIO.experiences.map((exp) => (
+                  <article key={exp.period} className="about-exp-card">
+                    <span className="about-exp-period">{exp.period}</span>
+                    <h3 className="about-exp-role">{exp.role}</h3>
+                    <p className="about-exp-detail">{exp.detail}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* 8) Celebrities Pics & Videos Provision */}
+            <section className="about-section-block">
+              <div className="section-header-left">
+                <div>
+                  <span className="collections-eyebrow">Spotlight</span>
+                  <h2 className="collections-title">
+                    Celebrities in Kalahamsa
+                  </h2>
+                </div>
+                <p className="section-header-desc">
+                  Hover any celebrity look to preview the editorial motion reel.
+                </p>
+              </div>
+
+              <div className="about-celeb-grid">
+                {ABOUT_STUDIO.celebrityShowcase.map((celeb) => (
+                  <article key={celeb.id} className="about-celeb-card">
+                    <div className="about-celeb-media">
+                      <img
+                        src={celeb.image}
+                        alt={celeb.name}
+                        className="about-celeb-img"
+                      />
+                      <video
+                        src={celeb.video}
+                        className="about-celeb-video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                      <span className="about-celeb-badge">REEL</span>
+                    </div>
+                    <div className="about-celeb-meta">
+                      <h3 className="about-celeb-name">{celeb.name}</h3>
+                      <p className="about-celeb-occasion">{celeb.occasion}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* 9) Customer Feedback */}
+            <section className="about-section-block">
+              <div className="section-header-left">
+                <div>
+                  <span className="collections-eyebrow">Verified Patrons</span>
+                  <h2 className="collections-title">Customer Feedback</h2>
+                </div>
+                <p className="section-header-desc">
+                  Words from brides and couture clients who wear Kalahamsa
+                  around the world.
+                </p>
+              </div>
+
+              <div className="about-feedback-grid">
+                {TESTIMONIALS.map((item) => (
+                  <article key={item.id} className="about-feedback-card">
+                    <div className="product-stars" aria-label="5 out of 5 stars">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <svg key={i} viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <p className="about-feedback-quote">{item.quote}</p>
+                    <div className="about-feedback-author">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="about-feedback-avatar"
+                      />
+                      <div>
+                        <strong className="about-feedback-name">
+                          {item.name}
+                        </strong>
+                        <span className="about-feedback-role">{item.role}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
         </main>
       )}
@@ -1702,21 +2202,41 @@ function App() {
 
             <div className="footer-col">
               <span className="footer-col-title">HELP</span>
-              <a href="#faqs" onClick={() => goHome('faqs')}>
+              <button
+                type="button"
+                className="footer-col-btn"
+                onClick={openAccountPage}
+              >
                 Shipping &amp; Delivery
-              </a>
-              <a href="#faqs" onClick={() => goHome('faqs')}>
+              </button>
+              <button
+                type="button"
+                className="footer-col-btn"
+                onClick={openAccountPage}
+              >
                 Custom Fitting Guide
-              </a>
-              <a href="#faqs" onClick={() => goHome('faqs')}>
+              </button>
+              <button
+                type="button"
+                className="footer-col-btn"
+                onClick={openAccountPage}
+              >
                 Returns &amp; Exchanges
-              </a>
-              <a href="#faqs" onClick={() => goHome('faqs')}>
+              </button>
+              <button
+                type="button"
+                className="footer-col-btn"
+                onClick={openAccountPage}
+              >
                 Garment Care
-              </a>
-              <a href="#faqs" onClick={() => goHome('faqs')}>
-                Terms &amp; Conditions
-              </a>
+              </button>
+              <button
+                type="button"
+                className="footer-col-btn"
+                onClick={openAccountPage}
+              >
+                FAQs &amp; My Account
+              </button>
             </div>
 
             <div className="footer-col">
@@ -1731,7 +2251,7 @@ function App() {
               <button
                 type="button"
                 className="footer-col-btn"
-                onClick={() => goHome('about')}
+                onClick={openAboutPage}
               >
                 About
               </button>

@@ -3,6 +3,17 @@ import kundanapuBommaImg from '../assets/collections/kundanapu-bomma.jpg'
 import gibsonGirlImg from '../assets/collections/gibson-girl.jpg'
 import youImg from '../assets/collections/you.jpg'
 import modernWomenImg from '../assets/collections/21st-century-women.jpg'
+import silverJewelryImg from '../assets/collections/silver-jewelry.jpg'
+import stylingJewelleryImg from '../assets/collections/styling-jewellery.jpg'
+import footwearImg from '../assets/collections/footwear.jpg'
+import video1 from '../assets/videos/video1.mp4'
+import video2 from '../assets/videos/video2.mp4'
+import fashion1 from '../assets/videos/fashion-1.mp4'
+import fashion2 from '../assets/videos/fashion-2.mp4'
+import fashion3 from '../assets/videos/fashion-3.mp4'
+import fashion4 from '../assets/videos/fashion-4.mp4'
+import fashion5 from '../assets/videos/fashion-5.mp4'
+import fashion6 from '../assets/videos/fashion-6.mp4'
 
 export const ANNOUNCEMENTS = [
   'FREE SHIPPING ACROSS INDIA',
@@ -14,39 +25,69 @@ export const ANNOUNCEMENTS = [
 
 export const EXPLORE_COLLECTIONS = [
   {
-    id: 'saareegama',
-    name: 'Saareegama',
+    id: 'regular-wear',
+    name: 'Kalahamsa Regular Wear',
     description:
-      'Melodic Kanchipuram weaves in pure mulberry silk and antique gold zari.',
-    image: saareegamaImg,
+      'Effortless everyday kurtis, co-ord sets, tunics, cotton dresses, and daily drapes.',
+    image: youImg,
+    subcategories: [
+      'Kurtis & Tunics',
+      'Co-ord Sets',
+      'Everyday Sarees',
+      'Cotton Dresses',
+      'Office Ethnic Wear',
+    ],
   },
   {
-    id: 'kundanapu-bomma',
-    name: 'Kundanapu bomma',
+    id: 'ethnics',
+    name: 'Kalahamsa Ethnics',
     description:
-      'Regal bridal lehengas and zardozi couture crafted for grand celebrations.',
+      'Festive anarkalis, heritage sarees, and celebration-ready ensembles.',
     image: kundanapuBommaImg,
   },
   {
-    id: 'gibson-girl',
-    name: 'Gibson girl',
+    id: 'pride',
+    name: 'Kalahamsa Pride',
     description:
-      'Vintage-inspired organza sarees paired with classic puff-sleeve blouses.',
-    image: gibsonGirlImg,
-  },
-  {
-    id: 'you',
-    name: 'You',
-    description:
-      'Bespoke custom-fitted anarkalis and silhouettes tailored to your form.',
-    image: youImg,
-  },
-  {
-    id: '21st-century-women',
-    name: '21st Century Women',
-    description:
-      'Contemporary draped couture gowns for the effortless modern muse.',
+      'Statement signature couture crafted in small batches for milestone occasions.',
     image: modernWomenImg,
+  },
+  {
+    id: 'blouses',
+    name: 'Kalahamsa Blouses',
+    description:
+      'Tailored designer and bridal zardozi blouses stitched to your exact fit.',
+    image: gibsonGirlImg,
+    subcategories: ['Designer Blouses', 'Bridal Zardozi Blouses'],
+  },
+  {
+    id: 'handlooms',
+    name: 'Kalahamsa Handlooms',
+    description:
+      'Pure mulberry Kanchipuram silks and heirloom weaves straight from master looms.',
+    image: saareegamaImg,
+  },
+  {
+    id: 'silver-jewelry',
+    name: 'Kalahamsa Silver Jewelry',
+    description:
+      'Handcrafted 925 oxidized sterling silver temple necklaces, jhumkas, and bangles.',
+    image: silverJewelryImg,
+    subcategories: ['Silver Necklaces', 'Silver Earrings & Bangles'],
+  },
+  {
+    id: 'styling-jewellery',
+    name: 'Kalahamsa Styling Jewellery',
+    description:
+      'Antique gold-plated kundan chokers, pearl sets, and festive statement pieces.',
+    image: stylingJewelleryImg,
+  },
+  {
+    id: 'footwear',
+    name: 'Kalahamsa Footwear',
+    description:
+      'Hand-embroidered velvet juttis, zari mojaris, and cushioned festive flats.',
+    image: footwearImg,
   },
 ]
 
@@ -54,8 +95,8 @@ export const ALL_PRODUCTS = [
   {
     id: 'bs-1',
     name: 'Kanchipuram Zari Silk Saree',
-    collectionId: 'saareegama',
-    collection: 'Saareegama',
+    collectionId: 'handlooms',
+    collection: 'Kalahamsa Handlooms',
     category: 'best-sellers',
     originalPrice: 21500,
     price: 18500,
@@ -66,12 +107,13 @@ export const ALL_PRODUCTS = [
       'Handwoven over 18 days by master weavers in Kanchipuram, this signature magenta saree features luminous korvai borders and delicate gold buttis across the drape.',
     sizes: ['Free Size', 'With Custom Blouse'],
     image: saareegamaImg,
+    video: fashion1,
   },
   {
     id: 'bs-2',
     name: 'Madhurima Bridal Lehenga',
-    collectionId: 'kundanapu-bomma',
-    collection: 'Kundanapu bomma',
+    collectionId: 'ethnics',
+    collection: 'Kalahamsa Ethnics',
     category: 'best-sellers',
     originalPrice: 48000,
     price: 42000,
@@ -82,28 +124,47 @@ export const ALL_PRODUCTS = [
       'A regal bridal lehenga richly embellished with antique dabka, kundan stones, and resham floral motifs, paired with a sheer embroidered net dupatta.',
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
     image: kundanapuBommaImg,
+    video: fashion2,
   },
   {
     id: 'bs-3',
-    name: 'Blush Organza Heritage Saree',
-    collectionId: 'gibson-girl',
-    collection: 'Gibson girl',
+    name: 'Ivory Puff-Sleeve Designer Blouse',
+    collectionId: 'blouses',
+    collection: 'Kalahamsa Blouses',
     category: 'best-sellers',
-    originalPrice: 17500,
-    price: 14800,
+    originalPrice: 6800,
+    price: 5400,
     rating: 4.8,
     reviewCount: 29,
-    fabric: 'Pure Silk Organza with Scalloped Pearl Edging',
+    fabric: 'Pure Silk Organza & Raw Silk with Pearl Scallop Trim',
     description:
-      'Featherlight porcelain blush organza finished with hand-sewn freshwater pearl edging and paired with our signature ivory puff-sleeve silk blouse.',
+      'Tailored vintage-inspired ivory puff-sleeve blouse finished with hand-sewn freshwater pearl edging for sarees and lehengas.',
     sizes: ['XS', 'S', 'M', 'L', 'Custom Fit'],
     image: gibsonGirlImg,
+    video: fashion3,
+  },
+  {
+    id: 'bs-4',
+    name: 'Plum Chanderi Everyday Kurti',
+    collectionId: 'regular-wear',
+    collection: 'Kalahamsa Regular Wear',
+    category: 'best-sellers',
+    originalPrice: 6500,
+    price: 5200,
+    rating: 4.8,
+    reviewCount: 25,
+    fabric: 'Breathable Chanderi Silk-Cotton with Resham Yoke',
+    description:
+      'Lightweight everyday straight-cut kurti with subtle zari trim—ideal for workdays and intimate gatherings.',
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
+    image: youImg,
+    video: fashion4,
   },
   {
     id: 'na-1',
     name: 'Draped Magenta Couture Gown',
-    collectionId: '21st-century-women',
-    collection: '21st Century Women',
+    collectionId: 'pride',
+    collection: 'Kalahamsa Pride',
     category: 'new-arrivals',
     originalPrice: 26000,
     price: 22500,
@@ -114,102 +175,58 @@ export const ALL_PRODUCTS = [
       'An effortless pre-draped saree gown featuring a structured bustier bodice and flowing magenta silk pallu—designed for cocktail evenings and receptions.',
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
     image: modernWomenImg,
+    video: fashion5,
   },
   {
     id: 'na-2',
-    name: 'Ivory Pearl Puff-Sleeve Saree',
-    collectionId: 'gibson-girl',
-    collection: 'Gibson girl',
+    name: 'Oxidized Temple Silver Haar',
+    collectionId: 'silver-jewelry',
+    collection: 'Kalahamsa Silver Jewelry',
     category: 'new-arrivals',
-    originalPrice: 18200,
-    price: 15400,
-    rating: 4.8,
-    reviewCount: 14,
-    fabric: 'Chanderi Silk Organza with Hand-Woven Motifs',
+    originalPrice: 11200,
+    price: 9400,
+    rating: 4.9,
+    reviewCount: 21,
+    fabric: '925 Sterling Silver with Ghungroo Drops & Jhumkas',
     description:
-      'Inspired by early 20th-century romantic tailoring, this ivory and blush drape balances airy translucence with structured vintage sleeves.',
-    sizes: ['XS', 'S', 'M', 'L', 'Custom Fit'],
-    image: gibsonGirlImg,
+      'Handcrafted South Indian temple silver necklace paired with matching jhumka earrings in an antique oxidized finish.',
+    sizes: ['One Size'],
+    image: silverJewelryImg,
+    video: fashion6,
   },
   {
     id: 'na-3',
-    name: 'Plum Embroidered Anarkali',
-    collectionId: 'you',
-    collection: 'You',
+    name: 'Royal Kundan Pearl Choker Set',
+    collectionId: 'styling-jewellery',
+    collection: 'Kalahamsa Styling Jewellery',
     category: 'new-arrivals',
-    originalPrice: 19500,
-    price: 16200,
-    rating: 4.9,
-    reviewCount: 22,
-    fabric: 'Pure Tussar & Mulberry Silk with Resham Yoke',
-    description:
-      'Floor-grazing deep plum kalidar anarkali tailored for flattering movement, complete with hand-embroidered neckline and tonal organza dupatta.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
-    image: youImg,
-  },
-  {
-    id: 'col-7',
-    name: 'Raga Temple Border Silk Saree',
-    collectionId: 'saareegama',
-    collection: 'Saareegama',
-    category: 'best-sellers',
-    originalPrice: 23000,
-    price: 19900,
-    rating: 4.9,
-    reviewCount: 31,
-    fabric: 'Pure Kanchipuram Silk with Pure Zari',
-    description:
-      'Classic deep magenta body woven with rhythmic temple borders and a rich pallu that catches evening light.',
-    sizes: ['Free Size', 'With Custom Blouse'],
-    image: saareegamaImg,
-  },
-  {
-    id: 'col-8',
-    name: 'Maharani Berry Zardozi Lehenga',
-    collectionId: 'kundanapu-bomma',
-    collection: 'Kundanapu bomma',
-    category: 'new-arrivals',
-    originalPrice: 44500,
-    price: 38900,
-    rating: 5.0,
-    reviewCount: 18,
-    fabric: 'Raw Silk & Velvet with Zardozi Borders',
-    description:
-      'Crafted for pheras and receptions with intricate heritage motifs and a double-dupatta bridal styling option.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
-    image: kundanapuBommaImg,
-  },
-  {
-    id: 'col-9',
-    name: 'Bespoke Berry Kurta Ensemble',
-    collectionId: 'you',
-    collection: 'You',
-    category: 'best-sellers',
-    originalPrice: 14500,
-    price: 12400,
+    originalPrice: 8900,
+    price: 7200,
     rating: 4.8,
-    reviewCount: 25,
-    fabric: 'Pure Chanderi Silk with Zari Trim',
+    reviewCount: 17,
+    fabric: '22k Gold-Plated Brass with Kundan & Freshwater Pearls',
     description:
-      'Tailored straight-cut silhouette designed for intimate festivities with custom sleeve and neckline options.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
-    image: youImg,
+      'Statement kundan choker and pearl-cluster bangles designed to pair effortlessly with Kanchipuram silks and bridal lehengas.',
+    sizes: ['One Size'],
+    image: stylingJewelleryImg,
+    video: video1,
   },
   {
-    id: 'col-10',
-    name: 'Sculpted Magenta Reception Drape',
-    collectionId: '21st-century-women',
-    collection: '21st Century Women',
+    id: 'na-4',
+    name: 'Magenta Velvet Zari Juttis',
+    collectionId: 'footwear',
+    collection: 'Kalahamsa Footwear',
     category: 'new-arrivals',
-    originalPrice: 24800,
-    price: 21200,
+    originalPrice: 4200,
+    price: 3400,
     rating: 4.9,
-    reviewCount: 16,
-    fabric: 'Silk Satin Crepe with Handwoven Pallu',
+    reviewCount: 33,
+    fabric: 'Deep Magenta Velvet, Antique Zari & Cushioned Leather',
     description:
-      'A sleek contemporary silhouette combining a sleeveless draped shoulder with a fluid floor-length skirt.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
-    image: modernWomenImg,
+      'Hand-embroidered bridal juttis with memory-foam cushioning and soft tan leather lining for all-day festive comfort.',
+    sizes: ['36', '37', '38', '39', '40', '41'],
+    image: footwearImg,
+    video: video2,
   },
 ]
 
@@ -225,81 +242,85 @@ export const MEGA_MENUS = {
         ],
       },
       {
-        heading: 'SHOP BY SILHOUETTE',
+        heading: 'REGULAR WEAR',
         links: [
-          { label: 'Sarees', filter: 'saareegama' },
-          { label: 'Lehengas', filter: 'kundanapu-bomma' },
-          { label: 'Anarkalis', filter: 'you' },
-          { label: 'Couture Gowns', filter: '21st-century-women' },
+          { label: 'Kurtis & Tunics', filter: 'regular-wear' },
+          { label: 'Co-ord Sets', filter: 'regular-wear' },
+          { label: 'Everyday Sarees', filter: 'regular-wear' },
+          { label: 'Cotton Dresses', filter: 'regular-wear' },
+          { label: 'Office Ethnic Wear', filter: 'regular-wear' },
         ],
       },
       {
-        heading: 'SHOP BY FABRIC',
+        heading: 'BLOUSES & SILVER JEWELRY',
         links: [
-          { label: 'Kanchipuram Silk', filter: 'saareegama', swatch: '#C20E67' },
-          { label: 'Velvet Zardozi', filter: 'kundanapu-bomma', swatch: '#850844' },
-          { label: 'Porcelain Organza', filter: 'gibson-girl', swatch: '#F0DCE3' },
-          { label: 'Mulberry Silk', filter: 'you', swatch: '#762344' },
-          { label: 'Draped Crepe Silk', filter: '21st-century-women', swatch: '#B97D7B' },
+          { label: 'Designer Blouses', filter: 'blouses' },
+          { label: 'Bridal Zardozi Blouses', filter: 'blouses' },
+          { label: 'Silver Necklaces', filter: 'silver-jewelry' },
+          { label: 'Silver Earrings & Bangles', filter: 'silver-jewelry' },
         ],
       },
     ],
     featured: [
       {
-        tag: 'JOURNAL',
-        title: 'Timeless handloom trends',
+        tag: 'HANDLOOMS',
+        title: 'Timeless Kanchipuram weaves',
         image: saareegamaImg,
-        filter: 'saareegama',
+        filter: 'handlooms',
       },
       {
-        tag: 'BRIDAL EDIT',
-        title: 'Heirloom zardozi weaves',
+        tag: 'ETHNICS',
+        title: 'Heirloom zardozi couture',
         image: kundanapuBommaImg,
-        filter: 'kundanapu-bomma',
+        filter: 'ethnics',
       },
     ],
   },
   COLLECTIONS: {
     columns: [
       {
-        heading: 'CURATED EDITS',
+        heading: 'MAIN COLLECTIONS',
         links: [
-          { label: 'Explore All Collections', filter: 'all' },
-          { label: 'Festive Couture', filter: 'best-sellers' },
+          { label: 'Kalahamsa Regular Wear', filter: 'regular-wear' },
+          { label: 'Kalahamsa Ethnics', filter: 'ethnics' },
+          { label: 'Kalahamsa Pride', filter: 'pride' },
+          { label: 'Kalahamsa Handlooms', filter: 'handlooms' },
+          { label: 'Kalahamsa Styling Jewellery', filter: 'styling-jewellery' },
+          { label: 'Kalahamsa Footwear', filter: 'footwear' },
         ],
       },
       {
-        heading: 'SIGNATURE LINES',
+        heading: 'REGULAR WEAR (5)',
         links: [
-          { label: 'Saareegama', filter: 'saareegama' },
-          { label: 'Kundanapu bomma', filter: 'kundanapu-bomma' },
-          { label: 'Gibson girl', filter: 'gibson-girl' },
-          { label: 'You', filter: 'you' },
-          { label: '21st Century Women', filter: '21st-century-women' },
+          { label: 'Kurtis & Tunics', filter: 'regular-wear' },
+          { label: 'Co-ord Sets', filter: 'regular-wear' },
+          { label: 'Everyday Sarees', filter: 'regular-wear' },
+          { label: 'Cotton Dresses', filter: 'regular-wear' },
+          { label: 'Office Ethnic Wear', filter: 'regular-wear' },
         ],
       },
       {
-        heading: 'BY OCCASION',
+        heading: 'BLOUSES & SILVER JEWELRY',
         links: [
-          { label: 'Bridal Trousseau', filter: 'kundanapu-bomma', swatch: '#850844' },
-          { label: 'Sangeet & Mehendi', filter: 'saareegama', swatch: '#C20E67' },
-          { label: 'Daytime Soirée', filter: 'gibson-girl', swatch: '#F0DCE3' },
-          { label: 'Reception Couture', filter: '21st-century-women', swatch: '#1A0D14' },
+          { label: 'Designer Blouses', filter: 'blouses' },
+          { label: 'Bridal Zardozi Blouses', filter: 'blouses' },
+          { label: 'Silver Necklaces', filter: 'silver-jewelry' },
+          { label: 'Silver Earrings & Bangles', filter: 'silver-jewelry' },
         ],
       },
     ],
     featured: [
       {
-        tag: 'SPOTLIGHT',
-        title: 'Modern Indian muses',
-        image: modernWomenImg,
-        filter: '21st-century-women',
+        tag: 'SILVER JEWELRY',
+        title: '925 oxidized temple silver',
+        image: silverJewelryImg,
+        filter: 'silver-jewelry',
       },
       {
-        tag: 'HERITAGE',
-        title: 'Vintage organza grace',
-        image: gibsonGirlImg,
-        filter: 'gibson-girl',
+        tag: 'FOOTWEAR',
+        title: 'Handcrafted velvet juttis',
+        image: footwearImg,
+        filter: 'footwear',
       },
     ],
   },
@@ -333,7 +354,7 @@ export const TESTIMONIALS = [
   {
     id: 't-4',
     quote:
-      '“I ordered a bespoke plum anarkali for a family reception and the silhouette fit like a dream without a single alteration needed.”',
+      '“I ordered a bespoke plum kurti and silver haar for a family reception—both arrived ready to wear and looked timeless.”',
     name: 'Kavya Nair',
     role: 'Couture Client • Kochi',
     image: youImg,
@@ -370,6 +391,75 @@ export const FAQS = [
     a: 'We recommend dry cleaning only for pure Kanchipuram silks, organzas, and zardozi embroidery, and storing them in breathable muslin wraps.',
   },
 ]
+
+export const ABOUT_STUDIO = {
+  eyebrow: 'OUR ATELIER',
+  title: 'Kalahamsa Studio',
+  description:
+    'Founded as a women-led Indian couture house, Kalahamsa Studio bridges centuries-old South Indian handloom artistry with contemporary bespoke tailoring. From pure Kanchipuram mulberry silks to hand-embroidered bridal lehengas, every silhouette is crafted in small runs with master weavers and patternmakers.',
+  highlights: [
+    { label: 'Flagship Studio', value: 'Jubilee Hills, Hyderabad' },
+    { label: 'Studio Hours', value: 'Tue – Sun, 10:30 AM – 8:00 PM' },
+    { label: 'Appointments', value: 'In-Studio & Video Fitting' },
+    { label: 'Craft Promise', value: '100% Silk Mark Certified' },
+  ],
+  experiences: [
+    {
+      period: '2016 – 2018',
+      role: 'Handloom Cluster Collaborations',
+      detail:
+        'Partnered directly with 40+ master weaving families across Kanchipuram, Gadwal, and Pochampally to preserve traditional korvai borders and pure zari motifs.',
+    },
+    {
+      period: '2019 – 2021',
+      role: 'Bespoke Bridal & Couture Tailoring',
+      detail:
+        'Launched our in-house zardozi and patternmaking atelier, delivering over 1,500 custom-fitted bridal trousseau ensembles and designer blouses.',
+    },
+    {
+      period: '2022 – 2024',
+      role: 'Editorial & Celebrity Styling',
+      detail:
+        'Styled leading South Indian film personalities, classical dancers, and red-carpet appearances across awards nights and cultural galas.',
+    },
+    {
+      period: '2025 – Present',
+      role: 'Omnichannel Couture & Video Consultations',
+      detail:
+        'Expanded Pan-India free shipping and worldwide DHL Express delivery with live 1-on-1 video fitting sessions for patrons globally.',
+    },
+  ],
+  celebrityShowcase: [
+    {
+      id: 'celeb-1',
+      name: 'Niharika V.',
+      occasion: 'SIIMA Red Carpet • Kalahamsa Handlooms',
+      image: saareegamaImg,
+      video: fashion1,
+    },
+    {
+      id: 'celeb-2',
+      name: 'Aishwarya R.',
+      occasion: 'Royal Sangeet Feature • Kalahamsa Ethnics',
+      image: kundanapuBommaImg,
+      video: fashion2,
+    },
+    {
+      id: 'celeb-3',
+      name: 'Shruthi K.',
+      occasion: 'Magazine Cover Edit • Kalahamsa Pride',
+      image: modernWomenImg,
+      video: fashion5,
+    },
+    {
+      id: 'celeb-4',
+      name: 'Lakshmi M.',
+      occasion: 'Heritage Film Premiere • Kalahamsa Blouses',
+      image: gibsonGirlImg,
+      video: fashion3,
+    },
+  ],
+}
 
 export function formatINR(amount) {
   return new Intl.NumberFormat('en-IN', {
