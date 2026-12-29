@@ -400,34 +400,6 @@ export const ABOUT_STUDIO = {
   highlights: [
     { label: 'Flagship Studio', value: 'Jubilee Hills, Hyderabad' },
     { label: 'Studio Hours', value: 'Tue – Sun, 10:30 AM – 8:00 PM' },
-    { label: 'Appointments', value: 'In-Studio & Video Fitting' },
-    { label: 'Craft Promise', value: '100% Silk Mark Certified' },
-  ],
-  experiences: [
-    {
-      period: '2016 – 2018',
-      role: 'Handloom Cluster Collaborations',
-      detail:
-        'Partnered directly with 40+ master weaving families across Kanchipuram, Gadwal, and Pochampally to preserve traditional korvai borders and pure zari motifs.',
-    },
-    {
-      period: '2019 – 2021',
-      role: 'Bespoke Bridal & Couture Tailoring',
-      detail:
-        'Launched our in-house zardozi and patternmaking atelier, delivering over 1,500 custom-fitted bridal trousseau ensembles and designer blouses.',
-    },
-    {
-      period: '2022 – 2024',
-      role: 'Editorial & Celebrity Styling',
-      detail:
-        'Styled leading South Indian film personalities, classical dancers, and red-carpet appearances across awards nights and cultural galas.',
-    },
-    {
-      period: '2025 – Present',
-      role: 'Omnichannel Couture & Video Consultations',
-      detail:
-        'Expanded Pan-India free shipping and worldwide DHL Express delivery with live 1-on-1 video fitting sessions for patrons globally.',
-    },
   ],
   celebrityShowcase: [
     {
@@ -457,6 +429,29 @@ export const ABOUT_STUDIO = {
       occasion: 'Heritage Film Premiere • Kalahamsa Blouses',
       image: gibsonGirlImg,
       video: fashion3,
+    },
+  ],
+  manufactureSpace: [
+    {
+      id: 'mfg-1',
+      title: 'Handloom Weaving Looms',
+      caption: 'Pure mulberry silk & korvai zari woven in small heritage batches.',
+      image: saareegamaImg,
+      video: fashion4,
+    },
+    {
+      id: 'mfg-2',
+      title: 'Zardozi & Hand Embroidery',
+      caption: 'Artisan adda work with antique dabka, resham, and kundan detailing.',
+      image: kundanapuBommaImg,
+      video: fashion6,
+    },
+    {
+      id: 'mfg-3',
+      title: 'Bespoke Pattern & Tailoring',
+      caption: 'Precision draping, silhouette finishing, and quality inspection.',
+      image: gibsonGirlImg,
+      video: video2,
     },
   ],
 }

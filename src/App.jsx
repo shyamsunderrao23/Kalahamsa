@@ -1253,6 +1253,90 @@ function App() {
             </div>
           </section>
 
+          {/* Designer Wear: Celebs Space & Manufacture Space */}
+          <section className="atelier-showcase-section">
+            <div className="section-header-left">
+              <div>
+                <span className="collections-eyebrow">Couture &amp; Craft</span>
+                <h2 className="collections-title">Designer Wear</h2>
+              </div>
+              <p className="section-header-desc">
+                Handcrafted bridal couture, red-carpet drapes, and small-batch
+                heirloom weaves tailored in our Hyderabad atelier.
+              </p>
+            </div>
+
+            <div className="atelier-space-block">
+              <div className="atelier-space-header">
+                <h3 className="atelier-space-title">Celebs Space</h3>
+                <span className="atelier-space-sub">
+                  Hover any look to preview the celebrity reel
+                </span>
+              </div>
+              <div className="about-celeb-grid">
+                {ABOUT_STUDIO.celebrityShowcase.map((celeb) => (
+                  <article key={celeb.id} className="about-celeb-card">
+                    <div className="about-celeb-media">
+                      <img
+                        src={celeb.image}
+                        alt={celeb.name}
+                        className="about-celeb-img"
+                      />
+                      <video
+                        src={celeb.video}
+                        className="about-celeb-video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                      <span className="about-celeb-badge">REEL</span>
+                    </div>
+                    <div className="about-celeb-meta">
+                      <h4 className="about-celeb-name">{celeb.name}</h4>
+                      <p className="about-celeb-occasion">{celeb.occasion}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div className="atelier-space-block">
+              <div className="atelier-space-header">
+                <h3 className="atelier-space-title">Manufacture Space</h3>
+                <span className="atelier-space-sub">
+                  Inside our looms, zardozi frames &amp; tailoring floor
+                </span>
+              </div>
+              <div className="atelier-mfg-grid">
+                {ABOUT_STUDIO.manufactureSpace.map((item) => (
+                  <article key={item.id} className="about-celeb-card">
+                    <div className="about-celeb-media atelier-mfg-media">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="about-celeb-img"
+                      />
+                      <video
+                        src={item.video}
+                        className="about-celeb-video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                      />
+                      <span className="about-celeb-badge">ATELIER</span>
+                    </div>
+                    <div className="about-celeb-meta">
+                      <h4 className="about-celeb-name">{item.title}</h4>
+                      <p className="about-celeb-occasion">{item.caption}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* Testimonials Section */}
           <section id="testimonials" className="testimonials-section">
             <div className="section-header-left">
@@ -1351,6 +1435,32 @@ function App() {
                     onClick={() => setTestimonialIndex(idx)}
                   />
                 ))}
+              </div>
+
+              <div className="free-delivery-strip">
+                <div className="free-delivery-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10 17h4V5H2v12h3" />
+                    <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+                    <circle cx="7.5" cy="17.5" r="2.5" />
+                    <circle cx="17.5" cy="17.5" r="2.5" />
+                  </svg>
+                </div>
+                <div className="free-delivery-copy">
+                  <span className="free-delivery-title">
+                    Free Delivery Across India
+                  </span>
+                  <span className="free-delivery-sub">
+                    Complimentary insured shipping on every Kalahamsa order — no minimum spend.
+                  </span>
+                </div>
               </div>
             </div>
           </section>
@@ -1766,7 +1876,9 @@ function App() {
                 <span className="pdp-features-label">Features</span>
                 <span className="pdp-feature-tag">Pure Handloom</span>
                 <span className="pdp-feature-tag">Custom Fit</span>
-                <span className="pdp-feature-tag">Free Shipping</span>
+                <span className="pdp-feature-tag">
+                  All Over India Free Shipping
+                </span>
               </div>
 
               <div className="pdp-guide-links">
@@ -1957,30 +2069,6 @@ function App() {
                   alt="Kalahamsa Studio Handloom Showcase"
                   className="about-studio-img"
                 />
-              </div>
-            </section>
-
-            {/* 7) Work Experience Details */}
-            <section className="about-section-block">
-              <div className="section-header-left">
-                <div>
-                  <span className="collections-eyebrow">Our Journey</span>
-                  <h2 className="collections-title">Work Experience &amp; Craft</h2>
-                </div>
-                <p className="section-header-desc">
-                  Nearly a decade of handloom preservation, bespoke bridal
-                  tailoring, and editorial styling.
-                </p>
-              </div>
-
-              <div className="about-experience-grid">
-                {ABOUT_STUDIO.experiences.map((exp) => (
-                  <article key={exp.period} className="about-exp-card">
-                    <span className="about-exp-period">{exp.period}</span>
-                    <h3 className="about-exp-role">{exp.role}</h3>
-                    <p className="about-exp-detail">{exp.detail}</p>
-                  </article>
-                ))}
               </div>
             </section>
 
