@@ -30,6 +30,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Effortless everyday kurtis, co-ord sets, tunics, cotton dresses, and daily drapes.',
     image: youImg,
+    video: fashion5,
     subcategories: [
       'Kurtis & Tunics',
       'Co-ord Sets',
@@ -44,6 +45,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Festive anarkalis, heritage sarees, and celebration-ready ensembles.',
     image: kundanapuBommaImg,
+    video: fashion2,
   },
   {
     id: 'pride',
@@ -51,6 +53,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Statement signature couture crafted in small batches for milestone occasions.',
     image: modernWomenImg,
+    video: fashion4,
   },
   {
     id: 'blouses',
@@ -58,6 +61,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Tailored designer and bridal zardozi blouses stitched to your exact fit.',
     image: gibsonGirlImg,
+    video: fashion3,
     subcategories: ['Designer Blouses', 'Bridal Zardozi Blouses'],
   },
   {
@@ -66,6 +70,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Pure mulberry Kanchipuram silks and heirloom weaves straight from master looms.',
     image: saareegamaImg,
+    video: fashion1,
   },
   {
     id: 'silver-jewelry',
@@ -73,6 +78,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Handcrafted 925 oxidized sterling silver temple necklaces, jhumkas, and bangles.',
     image: silverJewelryImg,
+    video: fashion6,
     subcategories: ['Silver Necklaces', 'Silver Earrings & Bangles'],
   },
   {
@@ -81,6 +87,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Antique gold-plated kundan chokers, pearl sets, and festive statement pieces.',
     image: stylingJewelleryImg,
+    video: video2,
   },
   {
     id: 'footwear',
@@ -88,6 +95,7 @@ export const EXPLORE_COLLECTIONS = [
     description:
       'Hand-embroidered velvet juttis, zari mojaris, and cushioned festive flats.',
     image: footwearImg,
+    video: video1,
   },
 ]
 
@@ -397,10 +405,6 @@ export const ABOUT_STUDIO = {
   title: 'Kalahamsa Studio',
   description:
     'Founded as a women-led Indian couture house, Kalahamsa Studio bridges centuries-old South Indian handloom artistry with contemporary bespoke tailoring. From pure Kanchipuram mulberry silks to hand-embroidered bridal lehengas, every silhouette is crafted in small runs with master weavers and patternmakers.',
-  highlights: [
-    { label: 'Flagship Studio', value: 'Jubilee Hills, Hyderabad' },
-    { label: 'Studio Hours', value: 'Tue – Sun, 10:30 AM – 8:00 PM' },
-  ],
   celebrityShowcase: [
     {
       id: 'celeb-1',

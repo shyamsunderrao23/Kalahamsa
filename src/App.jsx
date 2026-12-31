@@ -221,43 +221,12 @@ function App() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null)
   const [openPdpAccordion, setOpenPdpAccordion] = useState(null)
   const searchInputRef = useRef(null)
-  const collectionsTrackRef = useRef(null)
-
-  const scrollCollections = (direction) => {
-    const track = collectionsTrackRef.current
-    if (!track) return
-    const step = track.clientWidth / 5 + 5
-    const maxScroll = track.scrollWidth - track.clientWidth
-    if (direction > 0 && track.scrollLeft >= maxScroll - 10) {
-      track.scrollTo({ left: 0, behavior: 'smooth' })
-    } else if (direction < 0 && track.scrollLeft <= 10) {
-      track.scrollTo({ left: maxScroll, behavior: 'smooth' })
-    } else {
-      track.scrollBy({ left: direction * step, behavior: 'smooth' })
-    }
-  }
 
   useEffect(() => {
     if (view !== 'home') return undefined
     const timer = setInterval(() => {
       setHeroSlide((prev) => (prev === 0 ? 1 : 0))
     }, 3500)
-    return () => clearInterval(timer)
-  }, [view])
-
-  useEffect(() => {
-    if (view !== 'home') return undefined
-    const timer = setInterval(() => {
-      const track = collectionsTrackRef.current
-      if (!track) return
-      const step = track.clientWidth / 5 + 5
-      const maxScroll = track.scrollWidth - track.clientWidth
-      if (track.scrollLeft >= maxScroll - 10) {
-        track.scrollTo({ left: 0, behavior: 'smooth' })
-      } else {
-        track.scrollBy({ left: step, behavior: 'smooth' })
-      }
-    }, 3600)
     return () => clearInterval(timer)
   }, [view])
 
@@ -1129,52 +1098,48 @@ function App() {
                 <span className="collections-eyebrow">Curated Edits</span>
                 <h2 className="collections-title">Explore Collections</h2>
               </div>
-              <div className="collections-header-right">
-                <p className="section-header-desc">
-                  Eight signature collections spanning regular wear, handlooms,
-                  blouses, jewellery, and footwear.
-                </p>
-                <div
-                  className="collections-nav-arrows"
-                  aria-label="Scroll collections"
-                >
-                  <button
-                    type="button"
-                    className="collections-arrow-btn"
-                    onClick={() => scrollCollections(-1)}
-                    aria-label="Previous collections"
-                  >
-                    &lsaquo;
-                  </button>
-                  <button
-                    type="button"
-                    className="collections-arrow-btn"
-                    onClick={() => scrollCollections(1)}
-                    aria-label="Next collections"
-                  >
-                    &rsaquo;
-                  </button>
-                </div>
-              </div>
+              <p className="section-header-desc">
+                All eight signature collections with their respective runway
+                and craft videos below each category.
+              </p>
             </div>
 
-            <div className="collections-carousel" ref={collectionsTrackRef}>
+            <div className="collections-all-grid">
               {EXPLORE_COLLECTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="collection-circle-card collection-circle-btn"
-                  onClick={() => openCollectionPage(item.id)}
-                >
-                  <div className="collection-circle">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="collection-circle-img"
+                <div key={item.id} className="collection-column-item">
+                  <button
+                    type="button"
+                    className="collection-circle-card collection-circle-btn"
+                    onClick={() => openCollectionPage(item.id)}
+                  >
+                    <div className="collection-circle">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="collection-circle-img"
+                      />
+                    </div>
+                    <span className="collection-circle-name">{item.name}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="collection-video-card"
+                    onClick={() => openCollectionPage(item.id)}
+                    aria-label={`Watch ${item.name} video`}
+                  >
+                    <video
+                      src={item.video}
+                      poster={item.image}
+                      className="collection-video-el"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
                     />
-                  </div>
-                  <span className="collection-circle-name">{item.name}</span>
-                </button>
+                    <span className="collection-video-badge">VIDEO</span>
+                  </button>
+                </div>
               ))}
             </div>
           </section>
@@ -1231,8 +1196,16 @@ function App() {
                   <span className="story-highlight-label">Custom Fitting</span>
                 </div>
                 <div className="story-highlight-item">
-                  <span className="story-highlight-value">Pan-India</span>
+                  <span className="story-highlight-value">All Over India</span>
                   <span className="story-highlight-label">Free Shipping</span>
+                </div>
+                <div className="story-highlight-item">
+                  <span className="story-highlight-value">
+                    Pan-India Service
+                  </span>
+                  <span className="story-highlight-label">
+                    Available (Delivery Charges Applicable)
+                  </span>
                 </div>
               </div>
               <button
@@ -1253,11 +1226,11 @@ function App() {
             </div>
           </section>
 
-          {/* Designer Wear: Celebs Space & Manufacture Space */}
-          <section className="atelier-showcase-section">
+          {/* Designer Wear Section */}
+          <section id="designer-wear" className="designer-wear-section">
             <div className="section-header-left">
               <div>
-                <span className="collections-eyebrow">Couture &amp; Craft</span>
+                <span className="collections-eyebrow">Couture Edit</span>
                 <h2 className="collections-title">Designer Wear</h2>
               </div>
               <p className="section-header-desc">
@@ -1266,25 +1239,77 @@ function App() {
               </p>
             </div>
 
-            <div className="atelier-space-block">
-              <div className="atelier-space-header">
-                <h3 className="atelier-space-title">Celebs Space</h3>
-                <span className="atelier-space-sub">
-                  Hover any look to preview the celebrity reel
-                </span>
+            <div className="designer-wear-grid">
+              {[
+                {
+                  id: 'pride',
+                  tag: 'Signature Couture',
+                  title: 'Kalahamsa Pride',
+                  desc: 'Sculpted draped gowns and statement silhouettes crafted for milestone evenings.',
+                  image: modernWomenImg,
+                },
+                {
+                  id: 'ethnics',
+                  tag: 'Bridal & Festive',
+                  title: 'Kalahamsa Ethnics',
+                  desc: 'Zardozi bridal lehengas and festive ensembles embellished by master karigars.',
+                  image: kundanapuBommaImg,
+                },
+                {
+                  id: 'handlooms',
+                  tag: 'Heirloom Silks',
+                  title: 'Kalahamsa Handlooms',
+                  desc: 'Pure mulberry Kanchipuram silks woven with antique gold korvai zari borders.',
+                  image: saareegamaImg,
+                },
+              ].map((card) => (
+                <article key={card.id} className="designer-wear-card">
+                  <div className="designer-wear-media">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="designer-wear-img"
+                    />
+                  </div>
+                  <div className="designer-wear-body">
+                    <span className="designer-wear-tag">{card.tag}</span>
+                    <h3 className="designer-wear-title">{card.title}</h3>
+                    <p className="designer-wear-desc">{card.desc}</p>
+                    <button
+                      type="button"
+                      className="designer-wear-btn roll-btn"
+                      onClick={() => openCollectionPage(card.id)}
+                    >
+                      <RollText text="Explore Edit" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* Celebs Space Section */}
+          <section id="celebs-space" className="space-showcase-section">
+            <div className="section-header-left">
+              <div>
+                <span className="collections-eyebrow">Spotlight</span>
+                <h2 className="collections-title">Celebs Space</h2>
               </div>
+              <p className="section-header-desc">
+                Stars and couture patrons spotted in Kalahamsa silhouettes
+                across red carpets and celebrations.
+              </p>
+            </div>
+
+            <div className="space-showcase-inner">
               <div className="about-celeb-grid">
                 {ABOUT_STUDIO.celebrityShowcase.map((celeb) => (
                   <article key={celeb.id} className="about-celeb-card">
                     <div className="about-celeb-media">
-                      <img
-                        src={celeb.image}
-                        alt={celeb.name}
-                        className="about-celeb-img"
-                      />
                       <video
                         src={celeb.video}
-                        className="about-celeb-video"
+                        poster={celeb.image}
+                        className="space-video-always"
                         autoPlay
                         loop
                         muted
@@ -1293,33 +1318,40 @@ function App() {
                       <span className="about-celeb-badge">REEL</span>
                     </div>
                     <div className="about-celeb-meta">
-                      <h4 className="about-celeb-name">{celeb.name}</h4>
+                      <h3 className="about-celeb-name">{celeb.name}</h3>
                       <p className="about-celeb-occasion">{celeb.occasion}</p>
                     </div>
                   </article>
                 ))}
               </div>
             </div>
+          </section>
 
-            <div className="atelier-space-block">
-              <div className="atelier-space-header">
-                <h3 className="atelier-space-title">Manufacture Space</h3>
-                <span className="atelier-space-sub">
-                  Inside our looms, zardozi frames &amp; tailoring floor
-                </span>
+          {/* Manufacture Space Section */}
+          <section
+            id="manufacture-space"
+            className="space-showcase-section space-showcase-ivory"
+          >
+            <div className="section-header-left">
+              <div>
+                <span className="collections-eyebrow">Behind The Loom</span>
+                <h2 className="collections-title">Manufacture Space</h2>
               </div>
+              <p className="section-header-desc">
+                Inside our weaving looms, zardozi embroidery frames, and
+                bespoke tailoring floor.
+              </p>
+            </div>
+
+            <div className="space-showcase-inner">
               <div className="atelier-mfg-grid">
                 {ABOUT_STUDIO.manufactureSpace.map((item) => (
                   <article key={item.id} className="about-celeb-card">
                     <div className="about-celeb-media atelier-mfg-media">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="about-celeb-img"
-                      />
                       <video
                         src={item.video}
-                        className="about-celeb-video"
+                        poster={item.image}
+                        className="space-video-always"
                         autoPlay
                         loop
                         muted
@@ -1328,7 +1360,7 @@ function App() {
                       <span className="about-celeb-badge">ATELIER</span>
                     </div>
                     <div className="about-celeb-meta">
-                      <h4 className="about-celeb-name">{item.title}</h4>
+                      <h3 className="about-celeb-name">{item.title}</h3>
                       <p className="about-celeb-occasion">{item.caption}</p>
                     </div>
                   </article>
@@ -1437,29 +1469,67 @@ function App() {
                 ))}
               </div>
 
-              <div className="free-delivery-strip">
-                <div className="free-delivery-icon" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M10 17h4V5H2v12h3" />
-                    <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
-                    <circle cx="7.5" cy="17.5" r="2.5" />
-                    <circle cx="17.5" cy="17.5" r="2.5" />
-                  </svg>
+              <div className="free-delivery-bar" aria-label="Delivery Benefits">
+                <div className="free-delivery-item">
+                  <span className="free-delivery-mark" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M10 17h4V5H2v12h3" />
+                      <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+                      <circle cx="7.5" cy="17.5" r="2.5" />
+                      <circle cx="17.5" cy="17.5" r="2.5" />
+                    </svg>
+                  </span>
+                  <div className="free-delivery-text">
+                    <strong>Free Delivery Across India</strong>
+                    <span>Complimentary shipping, no minimum spend</span>
+                  </div>
                 </div>
-                <div className="free-delivery-copy">
-                  <span className="free-delivery-title">
-                    Free Delivery Across India
+
+                <div className="free-delivery-item">
+                  <span className="free-delivery-mark" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
                   </span>
-                  <span className="free-delivery-sub">
-                    Complimentary insured shipping on every Kalahamsa order — no minimum spend.
+                  <div className="free-delivery-text">
+                    <strong>100% Insured Dispatch</strong>
+                    <span>Tamper-proof muslin &amp; tracked courier</span>
+                  </div>
+                </div>
+
+                <div className="free-delivery-item">
+                  <span className="free-delivery-mark" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
                   </span>
+                  <div className="free-delivery-text">
+                    <strong>Pan-India Coverage</strong>
+                    <span>Express delivery to 19,000+ pin codes</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2052,15 +2122,6 @@ function App() {
                 </span>
                 <h1 className="about-studio-title">{ABOUT_STUDIO.title}</h1>
                 <p className="about-studio-desc">{ABOUT_STUDIO.description}</p>
-
-                <div className="about-studio-facts">
-                  {ABOUT_STUDIO.highlights.map((item) => (
-                    <div key={item.label} className="about-fact-card">
-                      <span className="about-fact-label">{item.label}</span>
-                      <strong className="about-fact-value">{item.value}</strong>
-                    </div>
-                  ))}
-                </div>
               </div>
 
               <div className="about-studio-media">
