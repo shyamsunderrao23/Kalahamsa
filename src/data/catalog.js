@@ -130,7 +130,7 @@ export const ALL_PRODUCTS = [
     fabric: 'Deep Berry Micro-Velvet & Hand-Embroidered Zardozi',
     description:
       'A regal bridal lehenga richly embellished with antique dabka, kundan stones, and resham floral motifs, paired with a sheer embroidered net dupatta.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     image: kundanapuBommaImg,
     video: fashion2,
   },
@@ -147,7 +147,7 @@ export const ALL_PRODUCTS = [
     fabric: 'Pure Silk Organza & Raw Silk with Pearl Scallop Trim',
     description:
       'Tailored vintage-inspired ivory puff-sleeve blouse finished with hand-sewn freshwater pearl edging for sarees and lehengas.',
-    sizes: ['XS', 'S', 'M', 'L', 'Custom Fit'],
+    sizes: ['XS', 'S', 'M', 'L'],
     image: gibsonGirlImg,
     video: fashion3,
   },
@@ -164,7 +164,7 @@ export const ALL_PRODUCTS = [
     fabric: 'Breathable Chanderi Silk-Cotton with Resham Yoke',
     description:
       'Lightweight everyday straight-cut kurti with subtle zari trim—ideal for workdays and intimate gatherings.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     image: youImg,
     video: fashion4,
   },
@@ -181,7 +181,7 @@ export const ALL_PRODUCTS = [
     fabric: 'Sculpted Silk Crepe with Woven Zari Pallu',
     description:
       'An effortless pre-draped saree gown featuring a structured bustier bodice and flowing magenta silk pallu—designed for cocktail evenings and receptions.',
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'Custom Fit'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     image: modernWomenImg,
     video: fashion5,
   },
@@ -391,8 +391,12 @@ export const FAQS = [
     a: 'Yes, please reach out to our concierge team within 12 hours of placing your order and we will update your delivery address before dispatch.',
   },
   {
-    q: 'How does custom fitting work?',
-    a: 'After placing your order, our stylist connects with you to confirm your exact measurements or schedule a quick video fitting session.',
+    q: 'What is your return or exchange policy?',
+    a: 'All Kalahamsa pieces are crafted in small batches and finished to order. We follow a strict No Exchange / No Returns policy on all orders.',
+  },
+  {
+    q: 'What sleeve options can I choose?',
+    a: 'Applicable sarees, blouses, and ethnic ensembles offer Sleeveless, Short Sleeves, Elbow Sleeves, 3/4th Sleeves, and Full Sleeves right on the product page.',
   },
   {
     q: 'How should I care for my garments?',

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import kalahamsaLogo from './assets/kalahamsa-logo.png'
+import celebrationGif from './assets/celebration.gif'
 import video1 from './assets/videos/video1.mp4'
 import video2 from './assets/videos/video2.mp4'
 import saareegamaImg from './assets/collections/saareegama.jpg'
@@ -47,6 +48,23 @@ const AVAILABLE_COUPONS = [
 
 const CURRENT_YEAR = new Date().getFullYear()
 
+const SLEEVE_OPTIONS = [
+  'Sleeveless',
+  'Short Sleeves',
+  'Elbow Sleeves',
+  '3/4th Sleeves',
+  'Full Sleeves',
+]
+
+function hasSleeveOptions(product) {
+  return (
+    Boolean(product) &&
+    !['silver-jewelry', 'styling-jewellery', 'footwear'].includes(
+      product.collectionId,
+    )
+  )
+}
+
 function RollText({ text }) {
   return (
     <span className="roll-text-wrap" aria-hidden="true">
@@ -72,6 +90,10 @@ function ProductGridSection({
   onAddToCart,
   onViewProduct,
   onViewAll,
+  wishlistIds = [],
+  onToggleWishlist,
+  onShareProduct,
+  sharedProductId,
 }) {
   return (
     <section id={id} className="products-section">
@@ -96,92 +118,152 @@ function ProductGridSection({
       </div>
 
       <div className={`products-grid${columns === 4 ? ' products-grid-4' : ''}`}>
-        {products.map((product) => (
-          <article key={product.id} className="product-card">
-            <div className="product-media">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="product-media-img"
-                onClick={() => onViewProduct(product.id)}
-              />
-              {product.video && (
-                <video
-                  className="product-media-video"
-                  src={product.video}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
+        {products.map((product) => {
+          const isWishlisted = wishlistIds.includes(product.id)
+          const isShared = sharedProductId === product.id
+          return (
+            <article key={product.id} className="product-card">
+              <div className="product-media">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="product-media-img"
                   onClick={() => onViewProduct(product.id)}
                 />
-              )}
-              <button
-                type="button"
-                className="product-view-btn roll-btn"
-                onClick={() => onViewProduct(product.id)}
-                aria-label={`View details for ${product.name}`}
-              >
-                <RollText text="VIEW DETAILS" />
-              </button>
-            </div>
-
-            <div className="product-info">
-              <span className="product-kicker-small">{product.collection}</span>
-              <div className="product-title-row">
-                <h3
-                  className="product-name product-name-clickable"
-                  onClick={() => onViewProduct(product.id)}
-                >
-                  {product.name}
-                </h3>
-
-                <div
-                  className="product-rating-inline-row"
-                  aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
+                {product.video && (
+                  <video
+                    className="product-media-video"
+                    src={product.video}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    onClick={() => onViewProduct(product.id)}
+                  />
+                )}
+                <button
+                  type="button"
+                  className={`product-wishlist-corner${isWishlisted ? ' active' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onToggleWishlist?.(product.id)
+                  }}
+                  aria-label={
+                    isWishlisted
+                      ? `Remove ${product.name} from wishlist`
+                      : `Add ${product.name} to wishlist`
+                  }
+                  title={
+                    isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'
+                  }
                 >
                   <svg
                     viewBox="0 0 24 24"
-                    fill="currentColor"
+                    fill={isWishlisted ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
+                    <path d="M12 20.5s-7-4.35-9.2-8.4A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.2 5.7C19 16.15 12 20.5 12 20.5Z" />
                   </svg>
-                  <span className="product-rating-score">
-                    {product.rating.toFixed(1)}
+                </button>
+                <button
+                  type="button"
+                  className="product-view-btn roll-btn"
+                  onClick={() => onViewProduct(product.id)}
+                  aria-label={`View details for ${product.name}`}
+                >
+                  <RollText text="VIEW DETAILS" />
+                </button>
+              </div>
+
+              <div className="product-info">
+                <span className="product-kicker-small">
+                  {product.collection}
+                </span>
+                <div className="product-title-row">
+                  <h3
+                    className="product-name product-name-clickable"
+                    onClick={() => onViewProduct(product.id)}
+                  >
+                    {product.name}
+                  </h3>
+
+                  <div
+                    className="product-rating-inline-row"
+                    aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
+                    </svg>
+                    <span className="product-rating-score">
+                      {product.rating.toFixed(1)}
+                    </span>
+                    <span className="product-rating-count">
+                      ({product.reviewCount})
+                    </span>
+                  </div>
+                </div>
+
+                <div className="product-prices">
+                  <span className="product-price">
+                    {formatINR(product.price)}
                   </span>
-                  <span className="product-rating-count">
-                    ({product.reviewCount})
+                  <span className="product-price-old">
+                    {formatINR(product.originalPrice)}
+                  </span>
+                  <span className="product-save-text">
+                    Save {formatINR(product.originalPrice - product.price)}
+                  </span>
+                  <span className="product-discount-pill">
+                    {getDiscountPercent(product.originalPrice, product.price)}%
+                    OFF
                   </span>
                 </div>
-              </div>
 
-              <div className="product-prices">
-                <span className="product-price">
-                  {formatINR(product.price)}
-                </span>
-                <span className="product-price-old">
-                  {formatINR(product.originalPrice)}
-                </span>
-                <span className="product-save-text">
-                  Save {formatINR(product.originalPrice - product.price)}
-                </span>
-                <span className="product-discount-pill">
-                  {getDiscountPercent(product.originalPrice, product.price)}% OFF
-                </span>
+                <div className="product-card-actions">
+                  <button
+                    type="button"
+                    className="btn-add-cart-outline roll-btn"
+                    onClick={() => onAddToCart(product.id)}
+                    aria-label={`Add ${product.name} to cart`}
+                  >
+                    <RollText text="Add to Cart" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`product-share-btn${isShared ? ' copied' : ''}`}
+                    onClick={() => onShareProduct?.(product)}
+                    aria-label={`Share ${product.name}`}
+                    title="Share product"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+                    </svg>
+                    <span>{isShared ? 'Copied' : 'Share'}</span>
+                  </button>
+                </div>
               </div>
-
-              <button
-                type="button"
-                className="btn-add-cart-outline roll-btn"
-                onClick={() => onAddToCart(product.id)}
-                aria-label={`Add ${product.name} to cart`}
-              >
-                <RollText text="Add to Cart" />
-              </button>
-            </div>
-          </article>
-        ))}
+            </article>
+          )
+        })}
       </div>
     </section>
   )
@@ -193,9 +275,20 @@ function App() {
   const [sortBy, setSortBy] = useState('featured')
   const [selectedProductId, setSelectedProductId] = useState(ALL_PRODUCTS[0].id)
   const [selectedSize, setSelectedSize] = useState('')
-  const [selectedSwatch, setSelectedSwatch] = useState(0)
+  const [selectedSleeve, setSelectedSleeve] = useState(SLEEVE_OPTIONS[2])
   const [pdpSlideIdx, setPdpSlideIdx] = useState(0)
   const [productQty, setProductQty] = useState(1)
+  const [sharedProductId, setSharedProductId] = useState(null)
+  const [offerPopupOpen, setOfferPopupOpen] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [loginModalOpen, setLoginModalOpen] = useState(false)
+  const [loginStep, setLoginStep] = useState('mobile')
+  const [loginMobile, setLoginMobile] = useState('')
+  const [loginOtp, setLoginOtp] = useState(['', '', '', ''])
+  const [loginError, setLoginError] = useState('')
+  const [otpNotice, setOtpNotice] = useState('')
+  const [pendingCartAction, setPendingCartAction] = useState(null)
+  const otpInputRefs = useRef([])
 
   const [openDropdown, setOpenDropdown] = useState(null)
   const [lastMegaKey, setLastMegaKey] = useState('SHOP')
@@ -215,12 +308,29 @@ function App() {
   const [couponListOpen, setCouponListOpen] = useState(false)
   const [appliedCoupon, setAppliedCoupon] = useState(null)
   const [couponError, setCouponError] = useState('')
+  const [couponCelebrationKey, setCouponCelebrationKey] = useState(0)
+  const [showCouponGif, setShowCouponGif] = useState(false)
 
   const [testimonialIndex, setTestimonialIndex] = useState(0)
   const [heroSlide, setHeroSlide] = useState(0)
   const [openFaqIndex, setOpenFaqIndex] = useState(null)
   const [openPdpAccordion, setOpenPdpAccordion] = useState(null)
   const searchInputRef = useRef(null)
+
+  useEffect(() => {
+    if (!showCouponGif) return undefined
+    const timer = setTimeout(() => {
+      setShowCouponGif(false)
+    }, 2400)
+    return () => clearTimeout(timer)
+  }, [showCouponGif, couponCelebrationKey])
+
+  useEffect(() => {
+    const popupTimer = setTimeout(() => {
+      setOfferPopupOpen(true)
+    }, 1600)
+    return () => clearTimeout(popupTimer)
+  }, [])
 
   useEffect(() => {
     if (view !== 'home') return undefined
@@ -361,10 +471,36 @@ function App() {
       setAppliedCoupon(code)
       setCouponError('')
       setCouponListOpen(false)
+      setCouponCelebrationKey((k) => k + 1)
+      setShowCouponGif(true)
     } else {
       setAppliedCoupon(null)
       setCouponError('Try KALAHAMSA15 or SILK1000')
     }
+  }
+
+  const handleShareProduct = async (product) => {
+    if (!product) return
+    const shareData = {
+      title: product.name,
+      text: `${product.name} (${formatINR(product.price)}) at Kalahamsa`,
+      url: window.location.href,
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData)
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(
+          `${shareData.text} - ${shareData.url}`,
+        )
+      }
+    } catch {
+      // User cancelled share sheet or clipboard unavailable
+    }
+    setSharedProductId(product.id)
+    setTimeout(() => {
+      setSharedProductId((prev) => (prev === product.id ? null : prev))
+    }, 2000)
   }
 
   const handleApplyCoupon = (e) => {
@@ -388,8 +524,8 @@ function App() {
   const openProductPage = (productId) => {
     const target = ALL_PRODUCTS.find((p) => p.id === productId)
     setSelectedProductId(productId)
-    setSelectedSize(target?.sizes[0] || 'Custom Fit')
-    setSelectedSwatch(0)
+    setSelectedSize(target?.sizes[0] || 'Free Size')
+    setSelectedSleeve(SLEEVE_OPTIONS[2])
     setPdpSlideIdx(0)
     setProductQty(1)
     setOpenPdpAccordion(null)
@@ -426,30 +562,110 @@ function App() {
     }
   }
 
-  const addToCart = (productId, sizeOverride, qty = 1) => {
+  const commitAddToCart = (
+    productId,
+    sizeOverride,
+    qty = 1,
+    sleeveOverride = null,
+  ) => {
     const product = ALL_PRODUCTS.find((p) => p.id === productId)
     if (!product) return
     const size = sizeOverride || product.sizes[0]
+    const sleeve =
+      sleeveOverride || (hasSleeveOptions(product) ? SLEEVE_OPTIONS[2] : null)
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
-        (item) => item.productId === productId && item.size === size,
+        (item) =>
+          item.productId === productId &&
+          item.size === size &&
+          (item.sleeve || null) === sleeve,
       )
       if (existingIdx > -1) {
         return prev.map((item, idx) =>
           idx === existingIdx ? { ...item, qty: item.qty + qty } : item,
         )
       }
-      return [...prev, { productId, size, qty }]
+      return [...prev, { productId, size, sleeve, qty }]
     })
     setWishlistOpen(false)
     setCartOpen(true)
   }
 
-  const updateCartQty = (productId, size, delta) => {
+  const addToCart = (
+    productId,
+    sizeOverride,
+    qty = 1,
+    sleeveOverride = null,
+  ) => {
+    if (!isLoggedIn) {
+      setPendingCartAction({ productId, sizeOverride, qty, sleeveOverride })
+      setLoginStep('mobile')
+      setLoginOtp(['', '', '', ''])
+      setLoginError('')
+      setOtpNotice('')
+      setWishlistOpen(false)
+      setLoginModalOpen(true)
+      return
+    }
+    commitAddToCart(productId, sizeOverride, qty, sleeveOverride)
+  }
+
+  const handleSendOtp = (e) => {
+    e.preventDefault()
+    const digits = loginMobile.replace(/\D/g, '')
+    if (digits.length !== 10) {
+      setLoginError('Please enter a valid 10-digit mobile number.')
+      return
+    }
+    setLoginError('')
+    setLoginOtp(['', '', '', ''])
+    setOtpNotice(`OTP sent to +91 ${digits}`)
+    setLoginStep('otp')
+    setTimeout(() => otpInputRefs.current[0]?.focus(), 50)
+  }
+
+  const handleOtpChange = (index, value) => {
+    const digit = value.replace(/\D/g, '').slice(-1)
+    setLoginOtp((prev) => {
+      const next = [...prev]
+      next[index] = digit
+      return next
+    })
+    if (digit && index < 3) {
+      otpInputRefs.current[index + 1]?.focus()
+    }
+  }
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !loginOtp[index] && index > 0) {
+      otpInputRefs.current[index - 1]?.focus()
+    }
+  }
+
+  const handleVerifyOtp = (e) => {
+    e.preventDefault()
+    const code = loginOtp.join('')
+    if (code.length < 4) {
+      setLoginError('Please enter the 4-digit OTP.')
+      return
+    }
+    setIsLoggedIn(true)
+    setLoginError('')
+    setLoginModalOpen(false)
+    if (pendingCartAction) {
+      const { productId, sizeOverride, qty, sleeveOverride } = pendingCartAction
+      setPendingCartAction(null)
+      commitAddToCart(productId, sizeOverride, qty, sleeveOverride)
+    }
+  }
+
+  const updateCartQty = (productId, size, sleeve, delta) => {
     setCartItems((prev) =>
       prev
         .map((item) =>
-          item.productId === productId && item.size === size
+          item.productId === productId &&
+          item.size === size &&
+          (item.sleeve || null) === (sleeve || null)
             ? { ...item, qty: item.qty + delta }
             : item,
         )
@@ -457,10 +673,15 @@ function App() {
     )
   }
 
-  const removeFromCart = (productId, size) => {
+  const removeFromCart = (productId, size, sleeve) => {
     setCartItems((prev) =>
       prev.filter(
-        (item) => !(item.productId === productId && item.size === size),
+        (item) =>
+          !(
+            item.productId === productId &&
+            item.size === size &&
+            (item.sleeve || null) === (sleeve || null)
+          ),
       ),
     )
   }
@@ -1155,6 +1376,10 @@ function App() {
             onAddToCart={(id) => addToCart(id)}
             onViewProduct={openProductPage}
             onViewAll={() => openCollectionPage('best-sellers')}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={toggleWishlist}
+            onShareProduct={handleShareProduct}
+            sharedProductId={sharedProductId}
           />
 
           {/* Shop New Arrivals */}
@@ -1162,12 +1387,16 @@ function App() {
             id="new-arrivals"
             eyebrow="Fresh From The Loom"
             title="Shop New Arrivals"
-            description="Freshly loomed pieces and seasonal couture drops, ready for custom fitting."
+            description="Freshly loomed pieces and seasonal couture drops, crafted in small batches."
             products={newArrivals}
             columns={4}
             onAddToCart={(id) => addToCart(id)}
             onViewProduct={openProductPage}
             onViewAll={() => openCollectionPage('new-arrivals')}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={toggleWishlist}
+            onShareProduct={handleShareProduct}
+            sharedProductId={sharedProductId}
           />
 
           {/* Split Story Section */}
@@ -1192,8 +1421,10 @@ function App() {
                   <span className="story-highlight-label">Pure Handloom</span>
                 </div>
                 <div className="story-highlight-item">
-                  <span className="story-highlight-value">Bespoke</span>
-                  <span className="story-highlight-label">Custom Fitting</span>
+                  <span className="story-highlight-value">Small-Batch</span>
+                  <span className="story-highlight-label">
+                    Artisanal Tailoring
+                  </span>
                 </div>
                 <div className="story-highlight-item">
                   <span className="story-highlight-value">All Over India</span>
@@ -1598,8 +1829,9 @@ function App() {
                 <span className="collections-eyebrow">Kalahamsa Patron</span>
                 <h1 className="account-title">My Account</h1>
                 <p className="account-subtitle">
-                  Manage your orders, saved weaves, custom fitting notes, and
-                  support questions.
+                  Manage your orders, saved weaves, and support questions.
+                  Please note: all Kalahamsa orders follow a strict{' '}
+                  <strong>No Exchange / No Returns</strong> policy.
                 </p>
               </div>
               <div className="account-quick-actions">
@@ -1628,7 +1860,7 @@ function App() {
                     <h2 className="faq-main-title">KNOW BEFORE YOU GO</h2>
                     <p className="faq-subtitle">
                       Find answers to common questions about orders, shipping,
-                      and custom fitting.
+                      sleeve options, and our No Exchange / No Returns policy.
                     </p>
                   </div>
                 </div>
@@ -1743,99 +1975,158 @@ function App() {
 
             {collectionProducts.length > 0 ? (
               <div className="products-grid">
-                {collectionProducts.map((product) => (
-                  <article key={product.id} className="product-card">
-                    <div className="product-media">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="product-media-img"
-                        onClick={() => openProductPage(product.id)}
-                      />
-                      {product.video && (
-                        <video
-                          className="product-media-video"
-                          src={product.video}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
+                {collectionProducts.map((product) => {
+                  const isWishlisted = wishlistIds.includes(product.id)
+                  const isShared = sharedProductId === product.id
+                  return (
+                    <article key={product.id} className="product-card">
+                      <div className="product-media">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="product-media-img"
                           onClick={() => openProductPage(product.id)}
                         />
-                      )}
-                      <button
-                        type="button"
-                        className="product-view-btn roll-btn"
-                        onClick={() => openProductPage(product.id)}
-                        aria-label={`View details for ${product.name}`}
-                      >
-                        <RollText text="VIEW DETAILS" />
-                      </button>
-                    </div>
-
-                    <div className="product-info">
-                      <span className="product-kicker-small">
-                        {product.collection}
-                      </span>
-                      <div className="product-title-row">
-                        <h3
-                          className="product-name product-name-clickable"
-                          onClick={() => openProductPage(product.id)}
-                        >
-                          {product.name}
-                        </h3>
-
-                        <div
-                          className="product-rating-inline-row"
-                          aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
+                        {product.video && (
+                          <video
+                            className="product-media-video"
+                            src={product.video}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            onClick={() => openProductPage(product.id)}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          className={`product-wishlist-corner${isWishlisted ? ' active' : ''}`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toggleWishlist(product.id)
+                          }}
+                          aria-label={
+                            isWishlisted
+                              ? `Remove ${product.name} from wishlist`
+                              : `Add ${product.name} to wishlist`
+                          }
+                          title={
+                            isWishlisted
+                              ? 'Saved in Wishlist'
+                              : 'Save to Wishlist'
+                          }
                         >
                           <svg
                             viewBox="0 0 24 24"
-                            fill="currentColor"
+                            fill={isWishlisted ? 'currentColor' : 'none'}
+                            stroke="currentColor"
+                            strokeWidth="1.9"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
+                            <path d="M12 20.5s-7-4.35-9.2-8.4A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.2 5.7C19 16.15 12 20.5 12 20.5Z" />
                           </svg>
-                          <span className="product-rating-score">
-                            {product.rating.toFixed(1)}
+                        </button>
+                        <button
+                          type="button"
+                          className="product-view-btn roll-btn"
+                          onClick={() => openProductPage(product.id)}
+                          aria-label={`View details for ${product.name}`}
+                        >
+                          <RollText text="VIEW DETAILS" />
+                        </button>
+                      </div>
+
+                      <div className="product-info">
+                        <span className="product-kicker-small">
+                          {product.collection}
+                        </span>
+                        <div className="product-title-row">
+                          <h3
+                            className="product-name product-name-clickable"
+                            onClick={() => openProductPage(product.id)}
+                          >
+                            {product.name}
+                          </h3>
+
+                          <div
+                            className="product-rating-inline-row"
+                            aria-label={`Rated ${product.rating} out of 5 from ${product.reviewCount} reviews`}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
+                            </svg>
+                            <span className="product-rating-score">
+                              {product.rating.toFixed(1)}
+                            </span>
+                            <span className="product-rating-count">
+                              ({product.reviewCount})
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="product-prices">
+                          <span className="product-price">
+                            {formatINR(product.price)}
                           </span>
-                          <span className="product-rating-count">
-                            ({product.reviewCount})
+                          <span className="product-price-old">
+                            {formatINR(product.originalPrice)}
+                          </span>
+                          <span className="product-save-text">
+                            Save{' '}
+                            {formatINR(product.originalPrice - product.price)}
+                          </span>
+                          <span className="product-discount-pill">
+                            {getDiscountPercent(
+                              product.originalPrice,
+                              product.price,
+                            )}
+                            % OFF
                           </span>
                         </div>
-                      </div>
 
-                      <div className="product-prices">
-                        <span className="product-price">
-                          {formatINR(product.price)}
-                        </span>
-                        <span className="product-price-old">
-                          {formatINR(product.originalPrice)}
-                        </span>
-                        <span className="product-save-text">
-                          Save{' '}
-                          {formatINR(product.originalPrice - product.price)}
-                        </span>
-                        <span className="product-discount-pill">
-                          {getDiscountPercent(
-                            product.originalPrice,
-                            product.price,
-                          )}
-                          % OFF
-                        </span>
+                        <div className="product-card-actions">
+                          <button
+                            type="button"
+                            className="btn-add-cart-outline roll-btn"
+                            onClick={() => addToCart(product.id)}
+                            aria-label={`Add ${product.name} to cart`}
+                          >
+                            <RollText text="Add to Cart" />
+                          </button>
+                          <button
+                            type="button"
+                            className={`product-share-btn${isShared ? ' copied' : ''}`}
+                            onClick={() => handleShareProduct(product)}
+                            aria-label={`Share ${product.name}`}
+                            title="Share product"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <circle cx="18" cy="5" r="3" />
+                              <circle cx="6" cy="12" r="3" />
+                              <circle cx="18" cy="19" r="3" />
+                              <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+                            </svg>
+                            <span>{isShared ? 'Copied' : 'Share'}</span>
+                          </button>
+                        </div>
                       </div>
-
-                      <button
-                        type="button"
-                        className="btn-add-cart-outline roll-btn"
-                        onClick={() => addToCart(product.id)}
-                        aria-label={`Add ${product.name} to cart`}
-                      >
-                        <RollText text="Add to Cart" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  )
+                })}
               </div>
             ) : (
               <div className="drawer-empty">
@@ -1868,6 +2159,29 @@ function App() {
                   alt={selectedProduct.name}
                   className="pdp-stage-img"
                 />
+                <button
+                  type="button"
+                  className={`product-wishlist-corner pdp-wishlist-corner${wishlistIds.includes(selectedProduct.id) ? ' active' : ''}`}
+                  onClick={() => toggleWishlist(selectedProduct.id)}
+                  aria-label="Save to Wishlist"
+                  title="Save to Wishlist"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill={
+                      wishlistIds.includes(selectedProduct.id)
+                        ? 'currentColor'
+                        : 'none'
+                    }
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 20.5s-7-4.35-9.2-8.4A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.2 5.7C19 16.15 12 20.5 12 20.5Z" />
+                  </svg>
+                </button>
               </div>
 
               <div className="pdp-carousel-dots" aria-label="Image slides">
@@ -1900,22 +2214,6 @@ function App() {
                 </span>
               </div>
 
-              <div className="pdp-swatch-row" aria-label="Color variants">
-                {['#C20E67', '#850844', '#762344', '#B97D7B'].map(
-                  (hex, idx) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      className={`pdp-color-dot${selectedSwatch === idx ? ' active' : ''}`}
-                      onClick={() => setSelectedSwatch(idx)}
-                      aria-label={`Select shade ${idx + 1}`}
-                    >
-                      <span style={{ backgroundColor: hex }} />
-                    </button>
-                  ),
-                )}
-              </div>
-
               <div className="pdp-size-row">
                 {selectedProduct.sizes.map((sz) => (
                   <button
@@ -1928,6 +2226,24 @@ function App() {
                   </button>
                 ))}
               </div>
+
+              {hasSleeveOptions(selectedProduct) && (
+                <div className="pdp-sleeve-block">
+                  <span className="pdp-sleeve-label">Sleeve Option</span>
+                  <div className="pdp-size-row">
+                    {SLEEVE_OPTIONS.map((sl) => (
+                      <button
+                        key={sl}
+                        type="button"
+                        className={`pdp-size-chip${selectedSleeve === sl ? ' active' : ''}`}
+                        onClick={() => setSelectedSleeve(sl)}
+                      >
+                        {sl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <span className="pdp-status-pill">
                 <span className="pdp-status-dot" aria-hidden="true" />
@@ -1945,9 +2261,11 @@ function App() {
               <div className="pdp-features-row">
                 <span className="pdp-features-label">Features</span>
                 <span className="pdp-feature-tag">Pure Handloom</span>
-                <span className="pdp-feature-tag">Custom Fit</span>
                 <span className="pdp-feature-tag">
                   All Over India Free Shipping
+                </span>
+                <span className="pdp-feature-tag pdp-policy-tag">
+                  No Exchange / No Returns
                 </span>
               </div>
 
@@ -1975,7 +2293,7 @@ function App() {
               {openPdpAccordion !== null && (
                 <p className="pdp-guide-panel">
                   {openPdpAccordion === 0
-                    ? 'Standard Indian sizing (XS–XL) plus bespoke Custom Fit. Select Custom Fit and our stylist will confirm your exact measurements.'
+                    ? 'Standard Indian sizing (XS–XL). Select your preferred size and sleeve option above. Please note: No Exchange / No Returns on all orders.'
                     : `${selectedProduct.fabric}. Dry clean only and store wrapped in breathable muslin away from direct sunlight.`}
                 </p>
               )}
@@ -2005,10 +2323,43 @@ function App() {
                   type="button"
                   className="pdp-primary-pill roll-btn"
                   onClick={() =>
-                    addToCart(selectedProduct.id, selectedSize, productQty)
+                    addToCart(
+                      selectedProduct.id,
+                      selectedSize,
+                      productQty,
+                      hasSleeveOptions(selectedProduct) ? selectedSleeve : null,
+                    )
                   }
                 >
                   <RollText text="Add to Cart" />
+                </button>
+
+                <button
+                  type="button"
+                  className={`pdp-share-pill${sharedProductId === selectedProduct.id ? ' copied' : ''}`}
+                  onClick={() => handleShareProduct(selectedProduct)}
+                  aria-label={`Share ${selectedProduct.name}`}
+                  title="Share product"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+                  </svg>
+                  <span>
+                    {sharedProductId === selectedProduct.id
+                      ? 'Copied!'
+                      : 'Share'}
+                  </span>
                 </button>
 
                 <button
@@ -2225,28 +2576,34 @@ function App() {
         <div className="footer-inner">
           <div className="footer-top-grid">
             <div className="footer-brand-col">
-              <a
-                href="#home"
-                className="footer-logo"
-                aria-label="Kalahamsa Home"
-                onClick={(e) => {
-                  e.preventDefault()
-                  goHome()
-                }}
-              >
-                <img
-                  src={kalahamsaLogo}
-                  alt="Kalahamsa - Wings of fashion"
-                  className="footer-logo-img"
-                />
-              </a>
               <p className="footer-brand-desc">
-                Heirloom Indian weaves and custom-fitted couture, crafted in
-                small runs with master artisans across India.
+                Heirloom Indian weaves and artisanal couture, crafted in small
+                runs with master artisans across India.
               </p>
+              <div className="footer-contact-list">
+                <a
+                  href="mailto:kalahamsa01@gmail.com"
+                  className="footer-contact-link"
+                >
+                  Email: kalahamsa01@gmail.com
+                </a>
+                <a href="tel:+919515964393" className="footer-contact-link">
+                  Phone: +91 9515964393
+                </a>
+                <a
+                  href="https://wa.me/919515964393"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-contact-link"
+                >
+                  WhatsApp: Chat with Kalahamsa
+                </a>
+              </div>
               <div className="footer-socials" aria-label="Social Media">
                 <a
-                  href="#instagram"
+                  href="https://www.instagram.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="footer-social-btn"
                   aria-label="Instagram"
                   title="Instagram"
@@ -2272,7 +2629,21 @@ function App() {
                   </svg>
                 </a>
                 <a
-                  href="#facebook"
+                  href="https://wa.me/919515964393"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-social-btn"
+                  aria-label="WhatsApp"
+                  title="WhatsApp"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.76 14.07c-.24.68-1.39 1.3-1.93 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.47.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4Z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.facebook.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="footer-social-btn"
                   aria-label="Facebook"
                   title="Facebook"
@@ -2287,49 +2658,6 @@ function App() {
                     aria-hidden="true"
                   >
                     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3V2Z" />
-                  </svg>
-                </a>
-                <a
-                  href="#pinterest"
-                  className="footer-social-btn"
-                  aria-label="Pinterest"
-                  title="Pinterest"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M10 15.5c.8.6 1.8.8 2.8.5 2-.5 3.2-2.4 3.2-4.5 0-2.5-2-4.2-4.5-4.2-2.8 0-4.5 1.9-4.5 4.2 0 1 .4 1.9 1.1 2.4" />
-                    <path d="m10.8 12.2-1.6 6.8" />
-                  </svg>
-                </a>
-                <a
-                  href="#youtube"
-                  className="footer-social-btn"
-                  aria-label="YouTube"
-                  title="YouTube"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
-                    <path
-                      d="m10 9.5 5 2.5-5 2.5v-5Z"
-                      fill="currentColor"
-                      stroke="none"
-                    />
                   </svg>
                 </a>
               </div>
@@ -2361,16 +2689,16 @@ function App() {
               <button
                 type="button"
                 className="footer-col-btn"
-                onClick={openAccountPage}
+                onClick={() => setOfferPopupOpen(true)}
               >
-                Custom Fitting Guide
+                Festive Offers
               </button>
               <button
                 type="button"
                 className="footer-col-btn"
                 onClick={openAccountPage}
               >
-                Returns &amp; Exchanges
+                No Exchange / No Returns
               </button>
               <button
                 type="button"
@@ -2561,6 +2889,24 @@ function App() {
         aria-label="Shopping Bag"
         aria-hidden={!cartOpen}
       >
+        {showCouponGif && (
+          <div
+            key={couponCelebrationKey}
+            className="drawer-celebration-layer"
+            aria-hidden="true"
+          >
+            <img
+              src={celebrationGif}
+              alt=""
+              className="celebration-gif celebration-gif-left"
+            />
+            <img
+              src={celebrationGif}
+              alt=""
+              className="celebration-gif celebration-gif-right"
+            />
+          </div>
+        )}
         <div className="drawer-header">
           <h2 className="drawer-title">YOUR BAG</h2>
           <button
@@ -2655,7 +3001,7 @@ function App() {
                       type="button"
                       className="drawer-icon-remove"
                       onClick={() =>
-                        removeFromCart(item.productId, item.size)
+                        removeFromCart(item.productId, item.size, item.sleeve)
                       }
                       aria-label={`Remove ${item.product.name}`}
                       title="Remove item"
@@ -2676,13 +3022,21 @@ function App() {
                       </svg>
                     </button>
                   </div>
-                  <span className="drawer-item-meta">Fit: {item.size}</span>
+                  <span className="drawer-item-meta">
+                    Size: {item.size}
+                    {item.sleeve ? ` • ${item.sleeve}` : ''}
+                  </span>
                   <div className="drawer-item-bottom">
                     <div className="qty-stepper qty-stepper-sm">
                       <button
                         type="button"
                         onClick={() =>
-                          updateCartQty(item.productId, item.size, -1)
+                          updateCartQty(
+                            item.productId,
+                            item.size,
+                            item.sleeve,
+                            -1,
+                          )
                         }
                         aria-label="Decrease quantity"
                       >
@@ -2692,7 +3046,12 @@ function App() {
                       <button
                         type="button"
                         onClick={() =>
-                          updateCartQty(item.productId, item.size, 1)
+                          updateCartQty(
+                            item.productId,
+                            item.size,
+                            item.sleeve,
+                            1,
+                          )
                         }
                         aria-label="Increase quantity"
                       >
@@ -2778,10 +3137,20 @@ function App() {
               <p className="drawer-coupon-msg error">{couponError}</p>
             )}
             {appliedCoupon && (
-              <p className="drawer-coupon-msg success">
-                {appliedCoupon} applied (−{formatINR(couponDiscount)})
-              </p>
+              <div
+                key={`msg-${couponCelebrationKey}`}
+                className="drawer-coupon-celebration animate"
+              >
+                <p className="drawer-coupon-msg success">
+                  &#127881; {appliedCoupon} applied — You saved{' '}
+                  {formatINR(couponDiscount)}!
+                </p>
+              </div>
             )}
+
+            <p className="drawer-policy-note">
+              Policy: Strict No Exchange / No Returns on all orders.
+            </p>
 
             <div className="drawer-summary-rows">
               <div className="drawer-summary-line">
@@ -2945,14 +3314,192 @@ function App() {
         )}
       </aside>
 
+      {/* Login Pop-up Modal (shown when adding to cart while signed out) */}
+      {loginModalOpen && (
+        <div
+          className="offer-popup-backdrop"
+          onClick={() => setLoginModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in to add to cart"
+        >
+          <div
+            className="offer-popup-card login-popup-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="offer-popup-close"
+              onClick={() => setLoginModalOpen(false)}
+              aria-label="Close login pop-up"
+            >
+              &times;
+            </button>
+            <span className="offer-popup-eyebrow">Kalahamsa Patron</span>
+            <h2 className="offer-popup-title">
+              {loginStep === 'mobile' ? 'Sign In with Mobile' : 'Verify OTP'}
+            </h2>
+            <p className="offer-popup-desc">
+              {loginStep === 'mobile'
+                ? 'Enter your 10-digit mobile number to receive a one-time verification code.'
+                : `${otpNotice || 'Enter the 4-digit OTP'} to add this piece to your bag.`}
+            </p>
+
+            {loginStep === 'mobile' ? (
+              <form className="login-popup-form" onSubmit={handleSendOtp}>
+                <div className="login-phone-group">
+                  <span className="login-country-code">+91</span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    className="login-phone-field"
+                    value={loginMobile}
+                    onChange={(e) =>
+                      setLoginMobile(e.target.value.replace(/\D/g, ''))
+                    }
+                    placeholder="10-digit mobile number"
+                    aria-label="Mobile Number"
+                  />
+                </div>
+                {loginError && (
+                  <p className="login-popup-error">{loginError}</p>
+                )}
+                <button type="submit" className="offer-popup-cta roll-btn">
+                  <RollText text="Send OTP" />
+                </button>
+              </form>
+            ) : (
+              <form className="login-popup-form" onSubmit={handleVerifyOtp}>
+                <div
+                  className="login-otp-boxes"
+                  aria-label="4-digit OTP input"
+                >
+                  {loginOtp.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        otpInputRefs.current[idx] = el
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      className="login-otp-box"
+                      value={digit}
+                      onChange={(e) => handleOtpChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      aria-label={`OTP digit ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+                {loginError && (
+                  <p className="login-popup-error">{loginError}</p>
+                )}
+                <button type="submit" className="offer-popup-cta roll-btn">
+                  <RollText text="Verify OTP & Add to Cart" />
+                </button>
+                <div className="login-otp-actions">
+                  <button
+                    type="button"
+                    className="login-link-btn"
+                    onClick={() => {
+                      setLoginStep('mobile')
+                      setLoginError('')
+                    }}
+                  >
+                    Change Number
+                  </button>
+                  <button
+                    type="button"
+                    className="login-link-btn"
+                    onClick={() => {
+                      setLoginOtp(['', '', '', ''])
+                      setLoginError('')
+                      setOtpNotice(`New OTP sent to +91 ${loginMobile}`)
+                      otpInputRefs.current[0]?.focus()
+                    }}
+                  >
+                    Resend OTP
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Offer Pop-up Modal */}
+      {offerPopupOpen && (
+        <div
+          className="offer-popup-backdrop"
+          onClick={() => setOfferPopupOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kalahamsa Exclusive Offers"
+        >
+          <div
+            className="offer-popup-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="offer-popup-close"
+              onClick={() => setOfferPopupOpen(false)}
+              aria-label="Close offer pop-up"
+            >
+              &times;
+            </button>
+            <span className="offer-popup-eyebrow">Limited Time Offer</span>
+            <h2 className="offer-popup-title">Unlock Festive Savings</h2>
+            <p className="offer-popup-desc">
+              Enjoy All Over India Free Shipping plus exclusive savings on
+              handloom sarees &amp; bridal couture.
+            </p>
+
+            <div className="offer-popup-list">
+              {AVAILABLE_COUPONS.map((c) => (
+                <div key={c.code} className="offer-popup-item">
+                  <div>
+                    <strong className="offer-popup-code">{c.code}</strong>
+                    <span className="offer-popup-item-desc">{c.desc}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="offer-popup-apply"
+                    onClick={() => {
+                      applyCouponCode(c.code)
+                      setOfferPopupOpen(false)
+                      setCartOpen(true)
+                    }}
+                  >
+                    Apply
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="offer-popup-cta roll-btn"
+              onClick={() => {
+                setOfferPopupOpen(false)
+                openCollectionPage('all')
+              }}
+            >
+              <RollText text="Shop Collections" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Floating WhatsApp Button */}
       <a
-        href="https://wa.me/"
+        href="https://wa.me/919515964393"
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"
         aria-label="Chat with Kalahamsa on WhatsApp"
-        title="Chat on WhatsApp"
+        title="Chat on WhatsApp (9515964393)"
       >
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.76 14.07c-.24.68-1.39 1.3-1.93 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.47.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4Z" />
