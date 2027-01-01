@@ -630,20 +630,21 @@
 
 .collections-header {
   max-width: 1360px;
-  margin: 0 auto 48px;
+  margin: 0 auto 44px;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  text-align: left;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
 }
 
 .section-header-right {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
 }
 
 .btn-view-all {
@@ -668,12 +669,7 @@
 }
 
 .section-header-desc {
-  margin: 0;
-  max-width: 390px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--muted-plum);
-  text-align: right;
+  display: none;
 }
 
 .collections-eyebrow {
@@ -780,13 +776,13 @@
 
 .section-header-left {
   max-width: 1360px;
-  margin: 0 auto 28px;
+  margin: 0 auto 32px;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  text-align: left;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
 }
 
 .products-grid {
@@ -795,6 +791,13 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
+}
+
+.products-footer-cta {
+  max-width: 1360px;
+  margin: 32px auto 0;
+  display: flex;
+  justify-content: center;
 }
 
 .product-card {
@@ -1355,10 +1358,11 @@
 
 .faq-header-row {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
   margin-bottom: 32px;
 }
 
@@ -1372,9 +1376,7 @@
 }
 
 .faq-subtitle {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--muted-plum);
+  display: none;
 }
 
 .faq-more-link {

@@ -102,19 +102,7 @@ function ProductGridSection({
           <span className="collections-eyebrow">{eyebrow}</span>
           <h2 className="collections-title">{title}</h2>
         </div>
-        <div className="section-header-right">
-          {description && (
-            <p className="section-header-desc">{description}</p>
-          )}
-          <button
-            type="button"
-            className="btn-view-all roll-btn"
-            onClick={onViewAll}
-            aria-label="View All"
-          >
-            <RollText text="View All" />
-          </button>
-        </div>
+        {description && <p className="section-header-desc">{description}</p>}
       </div>
 
       <div className={`products-grid${columns === 4 ? ' products-grid-4' : ''}`}>
@@ -265,6 +253,17 @@ function ProductGridSection({
           )
         })}
       </div>
+
+      <div className="products-footer-cta">
+        <button
+          type="button"
+          className="btn-view-all roll-btn"
+          onClick={onViewAll}
+          aria-label="View All"
+        >
+          <RollText text="View All" />
+        </button>
+      </div>
     </section>
   )
 }
@@ -299,7 +298,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const [cartItems, setCartItems] = useState([
-    { productId: 'bs-1', size: 'With Custom Blouse', qty: 1 },
+    { productId: 'bs-1', size: 'Blouse M', qty: 1 },
   ])
   const [wishlistIds, setWishlistIds] = useState(['bs-2', 'na-1'])
   const [cartOpen, setCartOpen] = useState(false)
@@ -524,7 +523,7 @@ function App() {
   const openProductPage = (productId) => {
     const target = ALL_PRODUCTS.find((p) => p.id === productId)
     setSelectedProductId(productId)
-    setSelectedSize(target?.sizes[0] || 'Free Size')
+    setSelectedSize(target?.sizes[0] || 'Blouse S')
     setSelectedSleeve(SLEEVE_OPTIONS[2])
     setPdpSlideIdx(0)
     setProductQty(1)
@@ -2212,6 +2211,13 @@ function App() {
                 <span className="pdp-clean-old">
                   {formatINR(selectedProduct.originalPrice)}
                 </span>
+                <span className="product-discount-pill">
+                  {getDiscountPercent(
+                    selectedProduct.originalPrice,
+                    selectedProduct.price,
+                  )}
+                  % OFF
+                </span>
               </div>
 
               <div className="pdp-size-row">
@@ -2361,30 +2367,6 @@ function App() {
                       : 'Share'}
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  className={`pdp-wishlist-btn${wishlistIds.includes(selectedProduct.id) ? ' active' : ''}`}
-                  onClick={() => toggleWishlist(selectedProduct.id)}
-                  aria-label="Save to Wishlist"
-                  title="Save to Wishlist"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill={
-                      wishlistIds.includes(selectedProduct.id)
-                        ? 'currentColor'
-                        : 'none'
-                    }
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 20.25s-8-4.95-8-10.35A4.65 4.65 0 0 1 12 6.6a4.65 4.65 0 0 1 8 3.3c0 5.4-8 10.35-8 10.35Z" />
-                  </svg>
-                </button>
               </div>
             </div>
           </section>
@@ -2520,48 +2502,6 @@ function App() {
                     <div className="about-celeb-meta">
                       <h3 className="about-celeb-name">{celeb.name}</h3>
                       <p className="about-celeb-occasion">{celeb.occasion}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {/* 9) Customer Feedback */}
-            <section className="about-section-block">
-              <div className="section-header-left">
-                <div>
-                  <span className="collections-eyebrow">Verified Patrons</span>
-                  <h2 className="collections-title">Customer Feedback</h2>
-                </div>
-                <p className="section-header-desc">
-                  Words from brides and couture clients who wear Kalahamsa
-                  around the world.
-                </p>
-              </div>
-
-              <div className="about-feedback-grid">
-                {TESTIMONIALS.map((item) => (
-                  <article key={item.id} className="about-feedback-card">
-                    <div className="product-stars" aria-label="5 out of 5 stars">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <svg key={i} viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5Z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <p className="about-feedback-quote">{item.quote}</p>
-                    <div className="about-feedback-author">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="about-feedback-avatar"
-                      />
-                      <div>
-                        <strong className="about-feedback-name">
-                          {item.name}
-                        </strong>
-                        <span className="about-feedback-role">{item.role}</span>
-                      </div>
                     </div>
                   </article>
                 ))}
@@ -3460,20 +3400,9 @@ function App() {
               {AVAILABLE_COUPONS.map((c) => (
                 <div key={c.code} className="offer-popup-item">
                   <div>
-                    <strong className="offer-popup-code">{c.code}</strong>
+                    <strong className="offer-popup-code">{c.title}</strong>
                     <span className="offer-popup-item-desc">{c.desc}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="offer-popup-apply"
-                    onClick={() => {
-                      applyCouponCode(c.code)
-                      setOfferPopupOpen(false)
-                      setCartOpen(true)
-                    }}
-                  >
-                    Apply
-                  </button>
                 </div>
               ))}
             </div>
